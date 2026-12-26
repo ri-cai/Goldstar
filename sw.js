@@ -1,0 +1,11 @@
+// Keeps Gold Star working offline. App files are checked for updates whenever it opens online.
+const CACHE = 'goldstar-v1';
+const SHELL = ['./', './index.html', './app.js', './common.js', './misspell.js', './maths.js', './english.js', './life.js', './creatures.js', './manifest.webmanifest', './icon-192.png', './andika-400.woff2', './andika-700.woff2', './fredoka-600.woff2'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('goldstar-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (/\.woff2$/.test(u.pathname)) { e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))); return; }   // fonts never change
+  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
+});
