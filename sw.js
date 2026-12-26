@@ -1,6 +1,6 @@
 // Keeps Gold Star working offline. App files are checked for updates whenever it opens online.
-const CACHE = 'goldstar-v3';
-const SHELL = ['./', './index.html', './app.js', './common.js', './misspell.js', './maths.js', './english.js', './english_more.js', './life.js', './words.js', './puzzles.js', './creatures.js', './manifest.webmanifest', './icon-192.png', './andika-400.woff2', './andika-700.woff2', './fredoka-600.woff2'];
+const CACHE = 'goldstar-v4';
+const SHELL = ['./', './index.html', './app.js', './common.js', './misspell.js', './maths.js', './english.js', './english_more.js', './life.js', './words.js', './puzzles.js', './elevendata.js', './eleven.js', './creatures.js', './manifest.webmanifest', './icon-192.png', './andika-400.woff2', './andika-700.woff2', './fredoka-600.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('goldstar-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

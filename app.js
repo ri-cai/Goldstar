@@ -1,8 +1,9 @@
 /* Gold Star: a session of Maths, English and Life questions. Score enough and you've earned your computer time. */
 const KEY = 'goldstar-v1';
-const SUBJ = { maths: { name: 'Maths', mark: '+−' }, english: { name: 'English', mark: 'Aa' }, life: { name: 'Life skills', mark: '£' }, words: { name: 'Word problems', mark: '?!' }, puzzles: { name: 'Puzzles', mark: '◆' }, mix: { name: 'Mixed round', mark: '★' } };
+const SUBJ = { maths: { name: 'Maths', mark: '+−' }, english: { name: 'English', mark: 'Aa' }, life: { name: 'Life skills', mark: '£' }, words: { name: 'Word problems', mark: '?!' }, puzzles: { name: 'Puzzles', mark: '◆' }, mix: { name: 'Mixed round', mark: '★' }, vr: { name: 'Verbal reasoning', mark: 'VR' }, nvr: { name: 'Non-verbal reasoning', mark: 'NVR' }, m11: { name: '11+ maths', mark: '×÷' }, e11: { name: '11+ English', mark: 'Aa' }, mock: { name: 'Mixed mock', mark: '11+' } };
+const ELEVEN = ['vr', 'nvr', 'm11', 'e11'], PACE = { vr: 45, nvr: 45, m11: 60, e11: 60 };
 const THIRD = ['life', 'words', 'puzzles'], ALL = ['maths', 'english', ...THIRD];
-const DEFAULTS = { count: { maths: 10, english: 10, third: 10 }, pass: 80, third: 'life', tries: 3, read: 'auto', sound: true };
+const DEFAULTS = { count: { maths: 10, english: 10, third: 10 }, pass: 80, third: 'life', tries: 3, read: 'auto', sound: true, eleven: { on: true, papers: { vr: true, nvr: true, m11: true, e11: true } } };
 const PRAISE = ['Brilliant!', 'Well done!', 'Super!', 'Spot on!', 'Fantastic!', 'You got it!', 'Great work!', 'Yes!'];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -18,6 +19,8 @@ function load() {
       const per = s.settings && s.settings.perRound, had = s.settings && s.settings.count;   // carry over the old single setting
       s.settings = Object.assign({}, DEFAULTS, s.settings); delete s.settings.rounds; delete s.settings.perRound;
       s.settings.count = Object.assign({}, DEFAULTS.count, per ? { maths: per, english: per, third: per } : {}, had || {});
+      const ev = (s.settings.eleven && typeof s.settings.eleven === 'object') ? s.settings.eleven : {};
+      s.settings.eleven = { on: ev.on !== false, papers: Object.assign({}, DEFAULTS.eleven.papers, ev.papers || {}) };
       return s;
     }
   } catch (e) { /* start fresh */ }
@@ -70,15 +73,16 @@ const SND = { right: () => tone([659, 880], 'triangle'), wrong: () => tone([220,
 
 /* ---------- picking questions ---------- */
 function skillsFor(k, subject) {
+  if (ELEVEN.includes(subject)) return CURRICULUM[subject][0].map(s => { const st = k.skills[s.id]; const acc = st && st.n >= 3 ? st.r / st.n : null; return { s, w: s.weight * (acc === null ? 1.2 : 1 + 1.8 * (1 - acc)) }; });
   const lvl = Math.max(0, Math.min(6, (k.levels && k.levels[subject] != null) ? k.levels[subject] : k.year));
   const now = CURRICULUM[subject][lvl].map(s => ({ s, w: s.weight })), before = lvl > 0 ? CURRICULUM[subject][lvl - 1].map(s => ({ s, w: s.weight * 0.3 })) : [];   // some revision of last year
   return now.concat(before).map(x => { const st = k.skills[x.s.id]; const acc = st && st.n >= 3 ? st.r / st.n : null; return { s: x.s, w: x.w * (acc === null ? 1.2 : 1 + 1.8 * (1 - acc)) }; });   // weaker skills come up more
 }
 const sigOf = q => { let h = 2166136261; for (const c of q.prompt + '|' + (q.visual || '') + '|' + q.answer + '|' + JSON.stringify([q.start, q.goal, q.ball, q.blocks, q.hole])) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
 function makeRound(k, subject, n) {
-  if (subject === 'mix') {   // a real mix: Life skills, Word problems and Puzzles take turns, in a shuffled order
-    const order = []; while (order.length < n) order.push(...shuffle(THIRD));
-    const parts = {}; THIRD.forEach(s => (parts[s] = makeRound(k, s, order.slice(0, n).filter(x => x === s).length)));
+  if (subject === 'mix' || subject === 'mock') {   // a real mix: the parts take turns, in a shuffled order
+    const kinds = subject === 'mix' ? THIRD : ELEVEN.filter(p => S.settings.eleven.papers[p]), order = []; while (order.length < n) order.push(...shuffle(kinds));
+    const parts = {}; kinds.forEach(s => (parts[s] = makeRound(k, s, order.slice(0, n).filter(x => x === s).length)));
     return order.slice(0, n).map(s => ({ ...parts[s].shift(), subject: s }));
   }
   const pool = skillsFor(k, subject), out = [], used = {}, seen = new Set(), old = new Set(k.seen || []);
@@ -106,11 +110,11 @@ function makeRound(k, subject, n) {
 /* ---------- screens ---------- */
 let view = S.pin ? 'who' : 'welcome', kid = null, sess = null, pin = '', pinNext = null, tab = 'kids', edit = null, histKid = null, setupPin = '', msg = '';
 const go = v => { view = v; msg = ''; render(); };
-const BACK = { setup: () => (S.pin && pinNext ? 'parent' : 'welcome'), home: 'who', collection: 'home', lock: 'who', parent: 'who', edit: () => (S.kids.length ? 'parent' : 'who'), result: 'home' };
+const BACK = { setup: () => (S.pin && pinNext ? 'parent' : 'welcome'), home: 'who', collection: 'home', lock: 'who', parent: 'who', edit: () => (S.kids.length ? 'parent' : 'who'), result: 'home', eleven: 'home', elevenResult: 'eleven' };
 function back() {   // true if the app handled it
   if (['intro', 'q', 'roundEnd'].includes(view) && sess) { sess.stopAsk = !sess.stopAsk; render(); return true; }
   const t = BACK[view]; if (!t) return false;
-  if (view === 'result') sess = null;
+  if (view === 'result' || view === 'elevenResult') sess = null;
   if (view === 'parent' || view === 'lock' || view === 'setup') { pin = ''; setupPin = ''; }
   go(typeof t === 'function' ? t() : t); return true;
 }
@@ -127,7 +131,7 @@ const starCount = n => `<span class="stars-pill" aria-label="${n} stars"><svg vi
 const triesLeft = k => (S.settings.tries ? Math.max(0, S.settings.tries + (k.extra && k.extra.date === today() ? k.extra.n : 0) - ((k.tries && k.tries.date === today()) ? k.tries.n : 0)) : Infinity);
 const rounds = () => ['maths', 'english', S.settings.third];
 const countOf = s => Math.max(1, Math.min(30, (S.settings.count || DEFAULTS.count)[s === 'maths' || s === 'english' ? s : 'third'] || 10));
-const stopSheet = () => (sess && sess.stopAsk ? `<div class="sheet-back"><div class="sheet" role="dialog" aria-label="Stop the session?"><h2>Stop this session?</h2><p>It will count as one of today's tries.</p><button class="btn primary" data-act="stop-no" autofocus>Keep going</button><button class="btn" data-act="stop-yes">Stop</button></div></div>` : '');
+const stopSheet = () => (sess && sess.stopAsk ? `<div class="sheet-back"><div class="sheet" role="dialog" aria-label="Stop?"><h2>Stop this ${sess.eleven ? 'practice' : 'session'}?</h2><p>${sess.eleven ? 'Your answers so far will be saved.' : "It will count as one of today's tries."}</p><button class="btn primary" data-act="stop-no" autofocus>Keep going</button><button class="btn" data-act="stop-yes">Stop</button></div></div>` : '');
 
 const SCREENS = {
   welcome: () => `<main class="center narrow">
@@ -158,6 +162,7 @@ const SCREENS = {
           : `<p class="notice">That's all your tries for today. Come back tomorrow, or ask a grown-up for an extra try.</p>`}
         ${last && last.at && new Date(last.at).toLocaleDateString('en-CA') === today() ? `<p class="small muted">Last try today: ${last.score}% ${last.pass ? '(passed)' : ''}</p>` : ''}
       </section>
+      ${S.settings.eleven.on && kid.year >= 4 && ELEVEN.some(p => S.settings.eleven.papers[p]) ? '<button class="btn eleven-btn" data-act="eleven"><b>11+</b> practice</button>' : ''}
       <button class="btn" data-act="collection">My sticker book (${kid.owned.length} of ${CREATURE_COUNT})</button>
     </main>`;
   },
@@ -165,9 +170,9 @@ const SCREENS = {
       <div class="round-intro ${s}"><span class="round-no">Round ${sess.r + 1} of ${sess.rounds.length}</span><span class="big-mark">${SUBJ[s].mark}</span><h1>${SUBJ[s].name}</h1><p>${sess.qs[sess.r].length} questions</p></div>
       <button class="btn primary big" data-act="begin" autofocus>Go!</button></main>${stopSheet()}`; },
   q: () => {
-    const s0 = sess.rounds[sess.r], q = sess.qs[sess.r][sess.i], a = sess.answered, marks = sess.marks[sess.r], s = s0 === 'mix' ? q.subject : s0;
+    const s0 = sess.rounds[sess.r], q = sess.qs[sess.r][sess.i], a = sess.answered, marks = sess.marks[sess.r], s = s0 === 'mix' || s0 === 'mock' ? q.subject : s0;
     return `<main class="quiz ${s}">
-      <header class="qbar"><button class="stop" data-act="back" aria-label="Stop the session">✕</button><span class="subj ${s}"><b>${SUBJ[s].mark}</b>${s0 === 'mix' ? 'Mixed: ' : ''}${SUBJ[s].name}</span>
+      <header class="qbar"><button class="stop" data-act="back" aria-label="Stop the session">✕</button><span class="subj ${s}"><b>${SUBJ[s].mark}</b>${s0 === 'mix' ? 'Mixed: ' : s0 === 'mock' ? 'Mock: ' : ''}${SUBJ[s].name}</span>${sess.eleven && sess.eleven.timed ? `<span class="clock" id="clock">${mmss(sess.eleven.deadline - Date.now())}</span>` : ''}
         <div class="chart" aria-label="Question ${sess.i + 1} of ${sess.qs[sess.r].length}">${sess.qs[sess.r].map((_, i) => `<span class="slot ${marks[i] === true ? 'won' : marks[i] === false ? 'miss' : i === sess.i ? 'now' : ''}">${marks[i] === true ? '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>' : ''}</span>`).join('')}</div>
         ${canSpeak ? '<button class="say" data-act="say" aria-label="Read the question aloud"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4zM14 3.2v2.1a7 7 0 010 13.4v2.1a9 9 0 000-17.6z"/></svg></button>' : '<span></span>'}</header>
       <section class="question ${q.wide ? 'wide' : ''}">
@@ -182,6 +187,33 @@ const SCREENS = {
   roundEnd: () => { const s = sess.rounds[sess.r], [right, total] = sess.res[s]; return `<main class="center">${header('back', '', '<span></span>').replace('‹ Back', '✕ Stop')}
       <div class="round-intro ${s}"><span class="round-no">${SUBJ[s].name} done</span><h1>${right} out of ${total}</h1><div class="chart big">${sess.marks[sess.r].map(m => `<span class="slot ${m ? 'won' : 'miss'}">${m ? '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>' : ''}</span>`).join('')}</div></div>
       <button class="btn primary big" data-act="next-round" autofocus>${sess.r + 1 < sess.rounds.length ? `On to ${SUBJ[sess.rounds[sess.r + 1]].name}` : 'See my score'}</button></main>${stopSheet()}`; },
+  eleven: () => {
+    const papers = ELEVEN.filter(p => S.settings.eleven.papers[p]), choices = papers.length > 1 ? [...papers, 'mock'] : papers, pr = (kid.elevenPrefs = Object.assign({ paper: choices[0], n: 20, timed: false }, kid.elevenPrefs || {}));
+    if (!choices.includes(pr.paper)) pr.paper = choices[0];
+    const last = p => { const e = (kid.eleven || []).find(x => x.paper === p); return e ? `Last: ${Math.round((100 * e.right) / e.n)}%` : 'Not tried yet'; };
+    const mins = Math.round((pr.n * (pr.paper === 'mock' ? papers.reduce((a, p) => a + PACE[p], 0) / papers.length : PACE[pr.paper])) / 60);
+    return `<main class="center">${header('back', '11+ practice', starCount(kid.stars))}
+      <section class="session-card eleven-card">
+        <h2>Choose a paper</h2>
+        <div class="papers">${choices.map(p => `<button class="paper ${p} ${pr.paper === p ? 'on' : ''}" data-act="e-paper" data-p="${p}"><b>${SUBJ[p].mark}</b><span>${SUBJ[p].name}</span><small>${last(p)}</small></button>`).join('')}</div>
+        <div class="setting"><span>Questions</span><div class="seg">${[10, 20, 40].map(n => `<button class="${pr.n === n ? 'on' : ''}" data-act="e-n" data-n="${n}">${n}</button>`).join('')}</div></div>
+        <div class="setting"><span>How</span><div class="seg"><button class="${!pr.timed ? 'on' : ''}" data-act="e-timed" data-v="0">Practice</button><button class="${pr.timed ? 'on' : ''}" data-act="e-timed" data-v="1">Timed, like the exam</button></div></div>
+        <p class="small muted">${pr.timed ? `About ${mins} minute${mins === 1 ? '' : 's'} on the clock, at exam pace. Answers and explanations come at the end.` : 'No clock. See the answer and explanation after each question.'}</p>
+        <button class="btn primary big" data-act="e-start">Start</button>
+      </section></main>`;
+  },
+  elevenResult: () => {
+    const h = sess.entry, byType = {};
+    sess.answers.forEach(a => { const t = (byType[a.q.skillName] = byType[a.q.skillName] || [0, 0]); t[1]++; if (a.ok) t[0]++; });
+    const wrong = sess.answers.filter(a => !a.ok), show = (q, v) => (v === undefined ? '<i>not answered</i>' : q.html ? `<span class="rev-html">${v}</span>` : esc(v)), mm = Math.floor(h.secs / 60), ss = h.secs % 60;
+    return `<main class="center">${header('back', '11+ results', starCount(kid.stars))}
+      <section class="result-card eleven-res"><p class="small muted">${SUBJ[h.paper].name}${h.timed ? ' · timed' : ''}</p><h1>${h.right} out of ${h.n}</h1>
+        <p class="lead">${Math.round((100 * h.right) / h.n)}% in ${mm ? `${mm} min ` : ''}${ss} s${h.timeUp ? '. Time ran out' : h.stopped ? '. Stopped early' : ''}${h.n > h.answered ? ` (${h.n - h.answered} not answered)` : ''}.</p>
+        ${sess.earned ? `<p class="small muted">+${sess.earned} star${sess.earned === 1 ? '' : 's'}${sess.newSticker != null ? ' and a new sticker!' : '.'}</p>` : ''}
+        <div class="tbl"><table>${Object.entries(byType).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([n, [r, t]]) => `<tr><td>${esc(n)}</td><td><b>${r}/${t}</b></td></tr>`).join('')}</table></div></section>
+      ${wrong.length ? `<h2 class="rev-title">Check these</h2>${wrong.map(a => `<article class="review"><p class="rev-q">${esc(a.q.prompt)}</p>${a.q.visual ? `<div class="rev-vis">${a.q.visual}</div>` : ''}<p>Your answer: ${show(a.q, a.given)}</p><p>Answer: ${show(a.q, a.q.answer)}</p>${a.q.explain ? `<p class="small muted">${esc(a.q.explain)}</p>` : ''}</article>`).join('')}` : `<p class="lead">${h.answered ? 'Every one right!' : ''}</p>`}
+      <button class="btn primary big" data-act="e-again">Practise again</button></main>`;
+  },
   result: () => { const h = sess.entry; return `<main class="center">
       <div class="result ${h.pass ? 'won' : ''}">
         <h1 class="score">${h.score}%</h1>
@@ -308,6 +340,9 @@ function rulesTab() {
     <div class="setting"><span>Questions in each round</span><div class="counts">${[['maths', 'Maths'], ['english', 'English'], ['third', 'Third round']].map(([k, l]) => `<div class="count"><small>${l}</small><div class="stepper"><button data-act="cnt" data-k="${k}" data-d="-1" aria-label="Fewer ${l} questions" ${st.count[k] <= 1 ? 'disabled' : ''}>−</button><b>${st.count[k]}</b><button data-act="cnt" data-k="${k}" data-d="1" aria-label="More ${l} questions" ${st.count[k] >= 30 ? 'disabled' : ''}>+</button></div></div>`).join('')}</div></div>
     <div class="setting"><span>Rounds<small class="muted"> (Maths and English are always included)</small></span><span></span></div>
     ${seg('third', [['life', 'Life skills'], ['words', 'Word problems'], ['puzzles', 'Puzzles'], ['mix', 'Mix of all three']], 'Third round')}
+    <h3>11+ practice</h3>
+    <div class="setting"><span>Show 11+ practice<small class="muted"> (for Years 4 to 6; it doesn't use up tries)</small></span><div class="seg"><button class="${st.eleven.on ? 'on' : ''}" data-act="e-on" data-v="1">On</button><button class="${!st.eleven.on ? 'on' : ''}" data-act="e-on" data-v="0">Off</button></div></div>
+    <div class="setting"><span>Papers your area sets</span><div class="seg wrap">${ELEVEN.map(p => `<button class="${st.eleven.papers[p] ? 'on' : ''}" data-act="e-paper-toggle" data-p="${p}">${SUBJ[p].name}</button>`).join('')}</div></div>
     ${seg('tries', [[1, '1'], [2, '2'], [3, '3'], [0, 'No limit']], 'Tries per day')}
     ${seg('read', [['auto', 'Up to Year 2'], ['always', 'Always'], ['off', 'Off']], 'Read questions aloud')}
     ${seg('sound', [[true, 'On'], [false, 'Off']], 'Sounds')}
@@ -319,6 +354,7 @@ function historyTab() {
   if (!k) return '<section class="panel"><p class="muted">No children yet.</p></section>';
   const weak = Object.entries(k.skills).filter(([, v]) => v.n >= 4).map(([id, v]) => ({ id, acc: v.r / v.n, n: v.n, name: v.name })).sort((a, b) => a.acc - b.acc).slice(0, 5).filter(x => x.acc < 0.8);
   return `<section class="panel"><div class="seg kids-seg">${S.kids.map(x => `<button class="${x.id === k.id ? 'on' : ''}" data-act="hist-kid" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+    ${(k.eleven || []).length ? `<h3>11+ practice</h3><div class="tbl"><table><tr><th>When</th><th>Paper</th><th>Score</th><th>Time</th></tr>${k.eleven.slice(0, 40).map(e => `<tr><td>${new Date(e.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</td><td>${SUBJ[e.paper].name}${e.timed ? ' (timed)' : ''}</td><td><b>${e.right}/${e.n}</b> ${Math.round((100 * e.right) / e.n)}%${e.stopped ? ' stopped' : e.timeUp ? ' time up' : ''}</td><td>${Math.max(1, Math.round(e.secs / 60))} min</td></tr>`).join('')}</table></div>` : ''}
     ${weak.length ? `<h3>Worth practising</h3><ul class="weak">${weak.map(w => `<li>${esc(w.name || w.id)} <small>${Math.round(w.acc * 100)}% right over ${w.n} questions</small></li>`).join('')}</ul>` : ''}
     <h3>Sessions</h3>${k.history.length ? `<div class="tbl"><table><tr><th>When</th><th>Maths</th><th>English</th><th>Third round</th><th>Score</th><th>Time</th></tr>${k.history.slice(0, 60).map(h => { const third = Object.keys(h.res).find(x => x !== 'maths' && x !== 'english'); return `<tr class="${h.pass ? 'pass' : ''}"><td>${new Date(h.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} ${new Date(h.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</td>${['maths', 'english'].map(s => `<td>${h.res[s] ? `${h.res[s][0]}/${h.res[s][1]}` : '–'}</td>`).join('')}<td>${third ? `${SUBJ[third].name}: ${h.res[third][0]}/${h.res[third][1]}` : '–'}</td><td><b>${h.score}%</b> ${h.pass ? 'passed' : h.early ? 'stopped early' : ''}</td><td>${Math.max(1, Math.round(h.secs / 60))} min</td></tr>`; }).join('')}</table></div>` : '<p class="muted">No sessions yet.</p>'}</section>`;
 }
@@ -360,6 +396,7 @@ function answer(given) {
   const st = (kid.skills[q.skill] = kid.skills[q.skill] || { n: 0, r: 0, name: q.skillName }); st.n++; if (ok) st.r++; st.name = q.skillName;
   kid.seen = kid.seen || []; if (q.sig) { kid.seen.push(q.sig); if (kid.seen.length > 2000) kid.seen.splice(0, kid.seen.length - 2000); }
   if (S.active) { S.active.res = sess.res; S.active.last = Date.now(); }
+  if (sess.eleven) { sess.answers.push({ q, given, ok }); if (sess.eleven.timed) { save(); SND.click && SND.click(); next(); return; } }
   save();
   (ok ? SND.right : SND.wrong)();
   render();
@@ -369,7 +406,36 @@ function next() {
   clearTimeout(sess.auto);
   sess.answered = null; sess.tray = []; sess.puz = null; msg = '';
   if (sess.i + 1 < sess.qs[sess.r].length) { sess.i++; render(); return; }
+  if (sess.eleven) { finishEleven(); return; }
   SND.round(); go('roundEnd');
+}
+/* ---------- 11+ practice ---------- */
+let clock = 0;
+const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+function startEleven() {
+  const pr = kid.elevenPrefs, paper = pr.paper, qs = makeRound(kid, paper, pr.n);
+  if (!qs.length) return;
+  const secs = qs.reduce((a, q) => a + (PACE[q.subject] || 60), 0);
+  sess = { eleven: { paper, timed: pr.timed, deadline: Date.now() + secs * 1000 }, rounds: [paper], r: 0, i: 0, qs: [qs], res: { [paper]: [0, 0] }, marks: [[]], started: Date.now(), answers: [] };
+  primeSpeech(); go('q');
+  clearInterval(clock);
+  if (pr.timed) clock = setInterval(() => {
+    if (!sess || !sess.eleven || !sess.eleven.timed || view === 'elevenResult') { clearInterval(clock); return; }
+    const left = sess.eleven.deadline - Date.now(), el = $('#clock'); if (el) { el.textContent = mmss(left); el.classList.toggle('low', left < 60000); }
+    if (left <= 0) { sess.eleven.timeUp = true; finishEleven(); }
+  }, 500);
+}
+function giveStars(n) {
+  const before = kid.stars; kid.stars += n; sess.newSticker = null;
+  if (Math.floor(kid.stars / 20) > Math.floor(before / 20)) { const nxt = Array.from({ length: CREATURE_COUNT }, (_, i) => i).find(i => !kid.owned.includes(i)); if (nxt != null) { kid.owned.push(nxt); sess.newSticker = nxt; } }
+}
+function finishEleven(stopped) {
+  clearInterval(clock); clearTimeout(sess.auto);
+  const e = sess.eleven, p = sess.rounds[0], [right, answered] = sess.res[p];
+  const entry = { at: sess.started, paper: e.paper, n: sess.qs[0].length, right, answered, secs: Math.round((Date.now() - sess.started) / 1000), timed: e.timed, timeUp: !!e.timeUp, stopped: !!stopped };
+  kid.eleven = kid.eleven || []; kid.eleven.unshift(entry); if (kid.eleven.length > 300) kid.eleven.length = 300;
+  sess.earned = right; giveStars(right);
+  sess.entry = entry; sess.stopAsk = false; save(); SND.round(); go('elevenResult');
 }
 function finish() {
   const right = sess.rounds.reduce((a, s) => a + sess.res[s][0], 0), total = sess.rounds.reduce((a, s) => a + sess.res[s][1], 0), score = total ? Math.round((100 * right) / total) : 0, pass = score >= S.settings.pass;
@@ -413,7 +479,15 @@ document.addEventListener('click', e => {
   const a = b.dataset.act;
   if (a === 'back') back();
   else if (a === 'stop-no') { sess.stopAsk = false; render(); }
-  else if (a === 'stop-yes') { if (canSpeak) speechSynthesis.cancel(); recordEarly(); sess = null; go('home'); }
+  else if (a === 'stop-yes') { if (canSpeak) speechSynthesis.cancel(); if (sess && sess.eleven) { finishEleven(true); return; } recordEarly(); sess = null; go('home'); }
+  else if (a === 'eleven') { go('eleven'); }
+  else if (a === 'e-paper') { kid.elevenPrefs.paper = b.dataset.p; save(); render(); }
+  else if (a === 'e-n') { kid.elevenPrefs.n = +b.dataset.n; save(); render(); }
+  else if (a === 'e-timed') { kid.elevenPrefs.timed = b.dataset.v === '1'; save(); render(); }
+  else if (a === 'e-start') startEleven();
+  else if (a === 'e-again') { sess = null; go('eleven'); }
+  else if (a === 'e-on') { S.settings.eleven.on = b.dataset.v === '1'; save(); render(); }
+  else if (a === 'e-paper-toggle') { const p = b.dataset.p, on = S.settings.eleven.papers; if (on[p] && ELEVEN.filter(x => on[x]).length === 1) return; on[p] = !on[p]; save(); render(); }
   else if (a === 'nohear') { const q = sess.qs[sess.r][sess.i]; Object.assign(q, { kind: 'choice', options: q.choiceOptions, listen: false, prompt: 'Which word is spelled correctly?' }); sess.qs.forEach(r => r.forEach(x => { if (x.listen && x !== q) Object.assign(x, { kind: 'choice', options: x.choiceOptions, listen: false, prompt: 'Which word is spelled correctly?' }); })); render(); }
   else if (a === 'peg') towerTap(+b.dataset.p);
   else if (a === 'piece') { sess.puz.sel = b.dataset.i === 'ball' ? 'ball' : +b.dataset.i; render(); }

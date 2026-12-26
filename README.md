@@ -28,6 +28,26 @@ grown-ups choose (Life skills, Word problems, Puzzles, or a mixed round that alt
 
 Forgot the PIN? Clear this site's data in the browser's settings to start again (this deletes all progress).
 
+
+## 11+ practice
+
+For children in Years 4 to 6, an **11+ practice** button opens practice in the style of the GL Assessment 11+ papers,
+which most grammar-school areas use. Grown-ups choose which papers their area sets (Rules → 11+ practice).
+
+- **Verbal reasoning** (18 question types): missing letter, move a letter, hidden words, letter and number sequences,
+  letter codes, number codes for words, synonyms, opposites, word analogies, compound words, odd ones out, letters for
+  numbers, number relationships, logic puzzles, alphabet positions, words from letters, and completing patterns.
+- **Non-verbal reasoning** (7 types): what comes next, odd one out, shape analogies, reflections, rotations,
+  shape codes, and matrices.
+- **11+ maths** and **11+ English**: Year 5 and 6 work plus algebra, angles, factors and primes, the nth term,
+  probability, 11+ vocabulary and choosing the best word.
+- Choose 10, 20 or 40 questions, and **Practice** (answer and explanation after each question) or **Timed** (exam pace:
+  45 seconds per reasoning question and 60 per maths or English question, with a review of mistakes at the end).
+- 11+ practice doesn't use up computer-time tries. Results show in Grown-ups → Progress.
+
+Verbal reasoning uses a hand-picked list of everyday words suitable for children. The missing-letter, move-a-letter and
+hidden-word puzzles were checked against the full ENABLE word list (public domain) so each has exactly one answer.
+
 ## Credits
 - Fonts: [Andika](https://software.sil.org/andika/) (SIL International) and [Fredoka](https://github.com/hafontia-zz/Fredoka), both under the SIL Open Font Licence (see `LICENSE-fonts.txt`).
 - Spelling lists: the statutory word lists from the National Curriculum in England (Crown copyright, Open Government Licence).
