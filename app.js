@@ -1,7 +1,7 @@
 /* Gold Star: a session of Maths, English and Life questions. Score enough and you've earned your computer time. */
 const KEY = 'goldstar-v1';
 const SUBJ = { maths: { name: 'Maths', mark: '+−' }, english: { name: 'English', mark: 'Aa' }, life: { name: 'Life skills', mark: '£' }, words: { name: 'Word problems', mark: '?!' }, puzzles: { name: 'Puzzles', mark: '◆' }, mix: { name: 'Mixed round', mark: '★' }, vr: { name: 'Verbal reasoning', mark: 'VR' }, nvr: { name: 'Non-verbal reasoning', mark: 'NVR' }, m11: { name: '11+ maths', mark: '×÷' }, e11: { name: '11+ English', mark: 'Aa' }, mock: { name: 'Mixed mock', mark: '11+' } };
-const ELEVEN = ['vr', 'nvr', 'm11', 'e11'], PACE = { vr: 45, nvr: 45, m11: 60, e11: 60 };
+const ELEVEN = ['vr', 'nvr', 'm11', 'e11'], PACE = { vr: 38, nvr: 30, m11: 60, e11: 60 };   // verbal reasoning: 80 questions in 50 minutes
 const THIRD = ['life', 'words', 'puzzles'], ALL = ['maths', 'english', ...THIRD];
 const DEFAULTS = { count: { maths: 10, english: 10, third: 10 }, pass: 80, third: 'life', tries: 3, read: 'auto', sound: true, eleven: { on: true, papers: { vr: true, nvr: true, m11: true, e11: true } } };
 const PRAISE = ['Brilliant!', 'Well done!', 'Super!', 'Spot on!', 'Fantastic!', 'You got it!', 'Great work!', 'Yes!'];
@@ -78,7 +78,7 @@ function skillsFor(k, subject) {
   const now = CURRICULUM[subject][lvl].map(s => ({ s, w: s.weight })), before = lvl > 0 ? CURRICULUM[subject][lvl - 1].map(s => ({ s, w: s.weight * 0.3 })) : [];   // some revision of last year
   return now.concat(before).map(x => { const st = k.skills[x.s.id]; const acc = st && st.n >= 3 ? st.r / st.n : null; return { s: x.s, w: x.w * (acc === null ? 1.2 : 1 + 1.8 * (1 - acc)) }; });   // weaker skills come up more
 }
-const sigOf = q => { let h = 2166136261; for (const c of q.prompt + '|' + (q.visual || '') + '|' + q.answer + '|' + JSON.stringify([q.start, q.goal, q.ball, q.blocks, q.hole])) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
+const sigOf = q => { let h = 2166136261; for (const c of q.prompt + '|' + (q.visual || '') + '|' + q.answer + '|' + JSON.stringify([q.start, q.goal, q.ball, q.blocks, q.hole, q.groups])) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
 function makeRound(k, subject, n) {
   if (subject === 'mix' || subject === 'mock') {   // a real mix: the parts take turns, in a shuffled order
     const kinds = subject === 'mix' ? THIRD : ELEVEN.filter(p => S.settings.eleven.papers[p]), order = []; while (order.length < n) order.push(...shuffle(kinds));
@@ -205,13 +205,13 @@ const SCREENS = {
   elevenResult: () => {
     const h = sess.entry, byType = {};
     sess.answers.forEach(a => { const t = (byType[a.q.skillName] = byType[a.q.skillName] || [0, 0]); t[1]++; if (a.ok) t[0]++; });
-    const wrong = sess.answers.filter(a => !a.ok), show = (q, v) => (v === undefined ? '<i>not answered</i>' : q.html ? `<span class="rev-html">${v}</span>` : esc(v)), mm = Math.floor(h.secs / 60), ss = h.secs % 60;
+    const wrong = sess.answers.filter(a => !a.ok), show = (q, v, isAns) => (v === undefined ? '<i>not answered</i>' : q.kind === 'pair' ? esc(isAns ? q.answerText : `${q.groups[0][v[0]]} and ${q.groups[1][v[1]]}`) : q.kind === 'two' ? esc(isAns ? q.answerText : v.map(i => q.options[i]).join(' and ')) : q.html ? `<span class="rev-html">${v}</span>` : esc(v)), mm = Math.floor(h.secs / 60), ss = h.secs % 60;
     return `<main class="center">${header('back', '11+ results', starCount(kid.stars))}
       <section class="result-card eleven-res"><p class="small muted">${SUBJ[h.paper].name}${h.timed ? ' · timed' : ''}</p><h1>${h.right} out of ${h.n}</h1>
         <p class="lead">${Math.round((100 * h.right) / h.n)}% in ${mm ? `${mm} min ` : ''}${ss} s${h.timeUp ? '. Time ran out' : h.stopped ? '. Stopped early' : ''}${h.n > h.answered ? ` (${h.n - h.answered} not answered)` : ''}.</p>
         ${sess.earned ? `<p class="small muted">+${sess.earned} star${sess.earned === 1 ? '' : 's'}${sess.newSticker != null ? ' and a new sticker!' : '.'}</p>` : ''}
         <div class="tbl"><table>${Object.entries(byType).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([n, [r, t]]) => `<tr><td>${esc(n)}</td><td><b>${r}/${t}</b></td></tr>`).join('')}</table></div></section>
-      ${wrong.length ? `<h2 class="rev-title">Check these</h2>${wrong.map(a => `<article class="review"><p class="rev-q">${esc(a.q.prompt)}</p>${a.q.visual ? `<div class="rev-vis">${a.q.visual}</div>` : ''}<p>Your answer: ${show(a.q, a.given)}</p><p>Answer: ${show(a.q, a.q.answer)}</p>${a.q.explain ? `<p class="small muted">${esc(a.q.explain)}</p>` : ''}</article>`).join('')}` : `<p class="lead">${h.answered ? 'Every one right!' : ''}</p>`}
+      ${wrong.length ? `<h2 class="rev-title">Check these</h2>${wrong.map(a => `<article class="review"><p class="rev-q">${esc(a.q.prompt)}</p>${a.q.visual ? `<div class="rev-vis">${a.q.visual}</div>` : ''}${a.q.kind === 'pair' ? `<p class="rev-groups">(${a.q.groups[0].map(esc).join(', ')}) &nbsp; (${a.q.groups[1].map(esc).join(', ')})</p>` : ''}<p>Your answer: ${show(a.q, a.given)}</p><p>Answer: ${show(a.q, a.q.answer, true)}</p>${a.q.explain ? `<p class="small muted">${esc(a.q.explain)}</p>` : ''}</article>`).join('')}` : `<p class="lead">${h.answered ? 'Every one right!' : ''}</p>`}
       <button class="btn primary big" data-act="e-again">Practise again</button></main>`;
   },
   result: () => { const h = sess.entry; return `<main class="center">
@@ -245,6 +245,14 @@ const SCREENS = {
 function pinPad() {
   return `<div class="pin-dots" aria-label="${pin.length} of 4 digits">${[0, 1, 2, 3].map(i => `<span class="${i < pin.length ? 'on' : ''}"></span>`).join('')}</div>
     <div class="pinpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(d => d === '' ? '<span></span>' : `<button class="key" data-act="${d === '⌫' ? 'pin-del' : 'pin'}" data-d="${d}" aria-label="${d === '⌫' ? 'Delete' : d}">${d}</button>`).join('')}</div>`;
+}
+/* ---------- on-screen number pad (remembered on this device) ---------- */
+const padOn = () => { try { return localStorage.getItem('goldstar-pad') === '1'; } catch (e) { return false; } };
+function padKey(k) {
+  const el = $('#ans'); if (!el) return;
+  if (k === '⌫') el.value = el.value.slice(0, -1);
+  else if (k === '−') el.value = el.value.startsWith('−') || el.value.startsWith('-') ? el.value.slice(1) : '−' + el.value;
+  else if (el.value.length < 12) el.value += k;
 }
 /* ---------- puzzle boards ---------- */
 function puz(q) {
@@ -305,7 +313,15 @@ function answerArea(q, a) {
   if (q.kind === 'tower') return towerHtml(q, a) + (msg && !a ? `<p class="err">${esc(msg)}</p>` : '');
   if (q.kind === 'slide') return slideHtml(q, a);
   const locked = a ? 'disabled' : '';
-  if (q.kind === 'choice') return `<div class="options n${q.options.length} ${q.html ? 'pics' : ''}">${q.options.map((o, i) => { const st = a ? (String(o) === String(q.answer) ? 'right' : String(o) === String(a.given) ? 'wrong' : 'dim') : ''; return `<button class="opt ${st}" data-act="choose" data-i="${i}" ${locked}><span class="key-hint" aria-hidden="true">${i + 1}</span>${q.html ? o : esc(o)}</button>`; }).join('')}</div>`;
+  if (q.kind === 'choice') return `<div class="options n${q.options.length} ${q.html ? 'pics' : ''}">${q.options.map((o, i) => { const st = a ? (String(o) === String(q.answer) ? 'right' : String(o) === String(a.given) ? 'wrong' : 'dim') : ''; return `<button class="opt ${st}" data-act="choose" data-i="${i}" ${locked}><span class="key-hint" aria-hidden="true">${q.abc ? 'ABCDE'[i] : i + 1}</span>${q.html ? o : esc(o)}</button>`; }).join('')}</div>`;
+  if (q.kind === 'pair') {   // one word from each group (A, B, C and X, Y, Z)
+    const pk = a ? a.given : sess.pick || [null, null];
+    return `<div class="pairs">${q.groups.map((g, gi) => `<div class="pair-col">${g.map((w, i) => { const st = a ? (q.answer[gi] === i ? 'right' : pk[gi] === i ? 'wrong' : 'dim') : pk[gi] === i ? 'on' : ''; return `<button class="opt ${st}" data-act="pk" data-g="${gi}" data-i="${i}" ${locked}><span class="key-hint" aria-hidden="true">${(gi ? 'XYZ' : 'ABC')[i]}</span>${esc(w)}</button>`; }).join('')}</div>`).join('')}</div>${a ? '' : `<button class="btn primary" data-act="pk-check" ${pk[0] != null && pk[1] != null ? '' : 'disabled'}>Check</button>`}`;
+  }
+  if (q.kind === 'two') {   // two of the five
+    const sel = a ? a.given : sess.pick2 || [];
+    return `<div class="options n5 two">${q.options.map((w, i) => { const st = a ? (q.answer.includes(i) ? 'right' : sel.includes(i) ? 'wrong' : 'dim') : sel.includes(i) ? 'on' : ''; return `<button class="opt ${st}" data-act="p2" data-i="${i}" ${locked}><span class="key-hint" aria-hidden="true">${'ABCDE'[i]}</span>${esc(w)}</button>`; }).join('')}</div>${a ? '' : `<button class="btn primary" data-act="p2-check" ${sel.length === 2 ? '' : 'disabled'}>Check (pick two)</button>`}`;
+  }
   if (q.kind === 'coins') {
     const tray = a ? a.given : sess.tray;
     return `<div class="till"><div class="purse pick">${q.coins.map(c => `<button class="coin-btn" data-act="coin" data-c="${c}" ${locked} aria-label="Add ${money(c)}">${coinSvg(c)}</button>`).join('')}</div>
@@ -313,8 +329,11 @@ function answerArea(q, a) {
       ${a ? '' : `<button class="btn primary" data-act="pay" ${tray.length ? '' : 'disabled'}>Pay</button>`}</div>`;
   }
   const unit = q.unit || '', pre = unit === '£' ? '£' : '', post = unit && unit !== '£' ? unit : '';
-  return `<form class="typed" data-act="submit" onsubmit="return false">${pre ? `<span class="unit">${pre}</span>` : ''}<input id="ans" class="${a ? (a.ok ? 'right' : 'wrong') : ''}" ${q.kind === 'number' ? 'inputmode="decimal"' : ''} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="${a ? esc(a.given) : ''}" ${a ? 'readonly' : 'autofocus'}>${post ? `<span class="unit">${esc(post)}</span>` : ''}
-    ${a ? '' : '<button class="btn primary" data-act="check">Check</button>'}</form>`;
+  const numeric = q.kind === 'number' || /^[−-]?[\d.]+(\/\d+)?$/.test(String(q.answer)), pad = numeric && padOn();
+  return `<form class="typed" data-act="submit" onsubmit="return false">${pre ? `<span class="unit">${pre}</span>` : ''}<input id="ans" class="${a ? (a.ok ? 'right' : 'wrong') : ''}" ${pad ? 'inputmode="none" readonly' : q.kind === 'number' ? 'inputmode="decimal"' : ''} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="${a ? esc(a.given) : ''}" ${a ? 'readonly' : pad ? '' : 'autofocus'}>${post ? `<span class="unit">${esc(post)}</span>` : ''}
+    ${a ? '' : '<button class="btn primary" data-act="check">Check</button>'}</form>
+    ${!a && numeric ? `<button class="link pad-toggle" data-act="kp-toggle">${pad ? 'Use my own keyboard' : '<b>123</b> Number pad'}</button>` : ''}
+    ${!a && pad ? `<div class="keypad" role="group" aria-label="Number pad">${['7', '8', '9', '4', '5', '6', '1', '2', '3', '−', '0', '.', '/', '⌫'].map(k => `<button class="kp" data-act="kp" data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k === '−' ? 'Minus' : k === '/' ? 'Fraction line' : k}">${k}</button>`).join('')}</div>` : ''}`;
 }
 function feedback(q, a) {
   if (q.kind === 'tower' || q.kind === 'slide') {
@@ -322,7 +341,7 @@ function feedback(q, a) {
     return `<section class="feedback ${a.ok ? 'good' : 'bad'}" role="status">${a.ok ? `<h2>${a.praise}</h2><p>Solved in ${m} move${m === 1 ? '' : 's'}${m > q.min ? `. The fewest possible is ${q.min}.` : ', the fewest possible!'}</p>` : `<h2>Not this time.</h2><p>${a.given.solved ? `Solved, but it took more than ${q.limit} moves.` : `It can be done in ${q.min} moves.`}</p>`}
       <button class="btn primary" data-act="next" autofocus>${sess.i + 1 < sess.qs[sess.r].length ? 'Next question' : 'Finish round'}</button></section>`;
   }
-  const ans = q.html ? String(q.answer) : q.kind === 'coins' ? money(q.answer) : esc(q.unit === '£' ? `£${Number(q.answer).toFixed(2)}` : q.answer + (q.unit && q.unit !== '£' ? ' ' + q.unit : ''));
+  const ans = q.kind === 'pair' || q.kind === 'two' ? esc(q.answerText) : q.html ? String(q.answer) : q.kind === 'coins' ? money(q.answer) : esc(q.unit === '£' ? `£${Number(q.answer).toFixed(2)}` : q.answer + (q.unit && q.unit !== '£' ? ' ' + q.unit : ''));
   return `<section class="feedback ${a.ok ? 'good' : 'bad'}" role="status">
     ${a.ok ? `<h2>${a.praise}</h2>` : `<h2>Not quite.</h2><p class="right-answer">The answer is <span class="ans">${ans}</span></p>${q.kind === 'coins' ? `<p>You paid ${money(sum(a.given))}.</p>` : ''}`}
     ${!a.ok && q.explain ? `<p class="explain">${esc(q.explain)}</p>` : ''}
@@ -381,6 +400,8 @@ function startSession() {
 function grade(q, given) {
   if (q.kind === 'tower' || q.kind === 'slide') return !!(given && given.solved && given.moves <= q.limit);
   if (q.kind === 'choice') return String(given) === String(q.answer);
+  if (q.kind === 'pair') return Array.isArray(given) && given[0] === q.answer[0] && given[1] === q.answer[1];
+  if (q.kind === 'two') return Array.isArray(given) && given.length === 2 && [...given].sort((x, y) => x - y).join() === q.answer.join();
   if (q.kind === 'coins') return sum(given) === Number(q.answer);
   const g = String(given).trim();
   if (q.kind === 'text') return g.toLowerCase() === String(q.answer).toLowerCase();
@@ -404,7 +425,7 @@ function answer(given) {
 }
 function next() {
   clearTimeout(sess.auto);
-  sess.answered = null; sess.tray = []; sess.puz = null; msg = '';
+  sess.answered = null; sess.tray = []; sess.puz = null; sess.pick = null; sess.pick2 = null; msg = '';
   if (sess.i + 1 < sess.qs[sess.r].length) { sess.i++; render(); return; }
   if (sess.eleven) { finishEleven(); return; }
   SND.round(); go('roundEnd');
@@ -413,7 +434,9 @@ function next() {
 let clock = 0;
 const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 function startEleven() {
-  const pr = kid.elevenPrefs, paper = pr.paper, qs = makeRound(kid, paper, pr.n);
+  const pr = kid.elevenPrefs, paper = pr.paper, qs0 = makeRound(kid, paper, pr.n);
+  const paperOrder = shuffle(ELEVEN), typeOrder = {}; shuffle([...new Set(qs0.map(q => q.skill))]).forEach((id, i) => (typeOrder[id] = i));
+  const qs = qs0.slice().sort((x, y) => paperOrder.indexOf(x.subject) - paperOrder.indexOf(y.subject) || typeOrder[x.skill] - typeOrder[y.skill]);   // grouped in blocks, as in the real papers
   if (!qs.length) return;
   const secs = qs.reduce((a, q) => a + (PACE[q.subject] || 60), 0);
   sess = { eleven: { paper, timed: pr.timed, deadline: Date.now() + secs * 1000 }, rounds: [paper], r: 0, i: 0, qs: [qs], res: { [paper]: [0, 0] }, marks: [[]], started: Date.now(), answers: [] };
@@ -505,6 +528,12 @@ document.addEventListener('click', e => {
   else if (a === 'begin') { primeSpeech(); go('q'); }
   else if (a === 'say') { const q = sess && sess.qs[sess.r][sess.i]; if (q) speak(q.listen ? q.say : (q.say || q.prompt), q.listen ? 0.8 : undefined); }
   else if (a === 'choose') { const q = sess.qs[sess.r][sess.i]; answer(q.options[+b.dataset.i]); }
+  else if (a === 'kp') padKey(b.dataset.k);
+  else if (a === 'kp-toggle') { const v = ($('#ans') || {}).value || ''; try { localStorage.setItem('goldstar-pad', padOn() ? '0' : '1'); } catch (e) { /* ignore */ } render(); const el = $('#ans'); if (el) { el.value = v; if (!padOn()) el.focus(); } }
+  else if (a === 'pk') { const p = sess.pick || (sess.pick = [null, null]); p[+b.dataset.g] = +b.dataset.i; render(); }
+  else if (a === 'pk-check') { if (sess.pick && sess.pick[0] != null && sess.pick[1] != null) answer(sess.pick.slice()); }
+  else if (a === 'p2') { const s2 = sess.pick2 || (sess.pick2 = []), i = +b.dataset.i, k = s2.indexOf(i); if (k >= 0) s2.splice(k, 1); else { if (s2.length === 2) s2.shift(); s2.push(i); } render(); }
+  else if (a === 'p2-check') { if (sess.pick2 && sess.pick2.length === 2) answer(sess.pick2.slice()); }
   else if (a === 'check') { const v = ($('#ans') || {}).value || ''; if (v.trim()) answer(v); }
   else if (a === 'coin') { sess.tray.push(+b.dataset.c); sess.tray.sort((x, y) => y - x); render(); }
   else if (a === 'uncoin') { sess.tray.splice(+b.dataset.i, 1); render(); }
@@ -546,7 +575,12 @@ document.addEventListener('keydown', e => {
     const q = sess.qs[sess.r][sess.i];
     if (q.kind === 'slide' && !sess.answered && e.key.startsWith('Arrow')) { e.preventDefault(); const d = e.key.slice(5).toLowerCase(); if (!sess.puz.sel) { sess.puz.sel = 'ball'; } slideMove(d); return; }
     if (q.kind === 'tower' && !sess.answered && /^[1-3]$/.test(e.key)) { e.preventDefault(); towerTap(+e.key - 1); return; }
-    if (!sess.answered && q.kind === 'choice' && /^[1-4]$/.test(e.key) && +e.key <= q.options.length && e.target.tagName !== 'INPUT') { e.preventDefault(); answer(q.options[+e.key - 1]); return; }
+    if (!sess.answered && q.kind === 'choice' && /^[1-5]$/.test(e.key) && +e.key <= q.options.length && e.target.tagName !== 'INPUT') { e.preventDefault(); answer(q.options[+e.key - 1]); return; }
+    if (!sess.answered && q.kind === 'choice' && q.abc && /^[a-e]$/i.test(e.key) && 'abcde'.indexOf(e.key.toLowerCase()) < q.options.length) { e.preventDefault(); answer(q.options['abcde'.indexOf(e.key.toLowerCase())]); return; }
+    if (!sess.answered && q.kind === 'pair' && /^[abcxyz]$/i.test(e.key)) { e.preventDefault(); const k = e.key.toLowerCase(), p = sess.pick || (sess.pick = [null, null]); if ('abc'.includes(k)) p[0] = 'abc'.indexOf(k); else p[1] = 'xyz'.indexOf(k); render(); return; }
+    if (!sess.answered && q.kind === 'two' && /^[a-e]$/i.test(e.key)) { e.preventDefault(); const i = 'abcde'.indexOf(e.key.toLowerCase()), s2 = sess.pick2 || (sess.pick2 = []), k = s2.indexOf(i); if (k >= 0) s2.splice(k, 1); else { if (s2.length === 2) s2.shift(); s2.push(i); } render(); return; }
+    if (!sess.answered && e.key === 'Enter' && q.kind === 'pair' && sess.pick && sess.pick[0] != null && sess.pick[1] != null) { e.preventDefault(); answer(sess.pick.slice()); return; }
+    if (!sess.answered && e.key === 'Enter' && q.kind === 'two' && sess.pick2 && sess.pick2.length === 2) { e.preventDefault(); answer(sess.pick2.slice()); return; }
     if (e.key === 'Enter') { e.preventDefault(); if (sess.answered) next(); else if (q.kind === 'number' || q.kind === 'text') { const v = ($('#ans') || {}).value || ''; if (v.trim()) answer(v); } else if (q.kind === 'coins' && sess.tray.length) answer(sess.tray.slice()); return; }
   }
   if ((view === 'lock' || view === 'setup') && /^[0-9]$/.test(e.key)) { pinDigit(e.key); return; }

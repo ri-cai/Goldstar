@@ -34,15 +34,22 @@ Forgot the PIN? Clear this site's data in the browser's settings to start again 
 For children in Years 4 to 6, an **11+ practice** button opens practice in the style of the GL Assessment 11+ papers,
 which most grammar-school areas use. Grown-ups choose which papers their area sets (Rules → 11+ practice).
 
-- **Verbal reasoning** (18 question types): missing letter, move a letter, hidden words, letter and number sequences,
-  letter codes, number codes for words, synonyms, opposites, word analogies, compound words, odd ones out, letters for
-  numbers, number relationships, logic puzzles, alphabet positions, words from letters, and completing patterns.
-- **Non-verbal reasoning** (7 types): what comes next, odd one out, shape analogies, reflections, rotations,
-  shape codes, and matrices.
+- **Verbal reasoning**, in GL Assessment's formats (five options A to E, or one word from each of two groups):
+  insert a letter, move a letter, hidden four-letter words (choose the pair of words), missing three letters (word in
+  capitals), complete the middle word, compound words, closest in meaning, most opposite in meaning, analogies,
+  odd two out, letters for numbers, complete the sum, number series, letter series, letter codes, number codes,
+  words with two meanings, number relationships, and logic ("only one of these must be true"). Timed at the real
+  pace of 80 questions in 50 minutes. These are original questions written in GL's formats, not official GL material.
+- **Non-verbal reasoning**, in GL Assessment's sections (five options a to e, 30 seconds per question as in the
+  real 10-minute sections): find the figure most like the first two or three, odd one out, complete the series (the
+  gap can be anywhere), complete the pair, complete the grid (2 by 2 and 3 by 3), and crack the code, plus some
+  reflections and rotations. Questions of one type come together in a block, as in the real paper.
 - **11+ maths** and **11+ English**: Year 5 and 6 work plus algebra, angles, factors and primes, the nth term,
   probability, 11+ vocabulary and choosing the best word.
 - Choose 10, 20 or 40 questions, and **Practice** (answer and explanation after each question) or **Timed** (exam pace:
   45 seconds per reasoning question and 60 per maths or English question, with a review of mistakes at the end).
+- On phones, a **123 Number pad** button gives an on-screen pad with a minus sign, so the phone's own keyboard
+  doesn't open (remembered on that device).
 - 11+ practice doesn't use up computer-time tries. Results show in Grown-ups → Progress.
 
 Verbal reasoning uses a hand-picked list of everyday words suitable for children. The missing-letter, move-a-letter and
