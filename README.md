@@ -1,18 +1,22 @@
 # Gold Star
 
-Fun revision sessions for Reception to Year 6. Each session has three rounds (Maths, English and Life skills),
-and a child who scores the pass mark has earned their computer time.
+Fun revision sessions for Reception to Year 6. Each session has three rounds: Maths, English, and a third round the
+grown-ups choose (Life skills, Word problems, Puzzles, or a mix). A child who scores the pass mark has earned their computer time.
 
-- **145 skills** following the National Curriculum for England. Questions are made fresh every time, so they can't be memorised.
+- **206 skills** following the National Curriculum for England. Questions are made fresh every time, so they can't be memorised.
   - Maths: counting with pictures, number bonds, times tables up to the Year 4 check, fractions, percentages, algebra, area and volume.
   - English: phonics with pictures, the statutory spelling lists, grammar and punctuation, and short reading comprehension stories.
   - Life skills: coins, paying exact amounts, change, best buys, saving and discounts, clocks, the 24-hour clock and timetables.
+  - Word problems: maths told as stories, with more steps as children get older (e.g. "Leo has 4,418 apples. He gives away half, then buys 184 more…").
+  - Puzzles: copy the towers (move coloured balls between pegs to match a picture), ball to the hole (slide blocks out of the way),
+    what comes next, missing pieces and odd one out. Every move puzzle is checked by a solver, so it always has a solution.
 - Questions a child finds hard come up more often. Wrong answers get a short, friendly explanation.
 - Stars, a daily streak and a sticker book of 60 collectible creatures.
 - Read-aloud for younger children, using the computer's own voices.
 - A grown-ups area behind a PIN: children's profiles and school years (with different levels per subject if needed),
   the pass mark, questions per round, which rounds to include, tries per day and a full history of sessions.
-- A session left unfinished (closed or refreshed) still counts as a try and shows in the history as "stopped early".
+- Every screen has a way back, and the phone's back gesture works. Children can stop a session with ✕, but a stopped,
+  closed or refreshed session still counts as one of the day's tries and shows in the history as "stopped early".
 - **Private:** no accounts, no ads, no tracking. Everything stays on this computer.
 
 ## Set up (about 5 minutes)
