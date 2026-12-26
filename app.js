@@ -1,8 +1,8 @@
 /* Gold Star: a session of Maths, English and Life questions. Score enough and you've earned your computer time. */
 const KEY = 'goldstar-v1';
-const SUBJ = { maths: { name: 'Maths', mark: '+−' }, english: { name: 'English', mark: 'Aa' }, life: { name: 'Life skills', mark: '£' }, words: { name: 'Word problems', mark: '?!' }, puzzles: { name: 'Puzzles', mark: '◆' } };
+const SUBJ = { maths: { name: 'Maths', mark: '+−' }, english: { name: 'English', mark: 'Aa' }, life: { name: 'Life skills', mark: '£' }, words: { name: 'Word problems', mark: '?!' }, puzzles: { name: 'Puzzles', mark: '◆' }, mix: { name: 'Mixed round', mark: '★' } };
 const THIRD = ['life', 'words', 'puzzles'], ALL = ['maths', 'english', ...THIRD];
-const DEFAULTS = { perRound: 10, pass: 80, third: 'life', tries: 3, read: 'auto', sound: true };
+const DEFAULTS = { count: { maths: 10, english: 10, third: 10 }, pass: 80, third: 'life', tries: 3, read: 'auto', sound: true };
 const PRAISE = ['Brilliant!', 'Well done!', 'Super!', 'Spot on!', 'Fantastic!', 'You got it!', 'Great work!', 'Yes!'];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -12,7 +12,15 @@ const hashPin = p => { let h = 2166136261; for (const c of 'goldstar:' + p) { h 
 
 /* ---------- saved data ---------- */
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { s.settings = Object.assign({}, DEFAULTS, s.settings); delete s.settings.rounds; return s; } } catch (e) { /* start fresh */ }
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.v === 1) {
+      const per = s.settings && s.settings.perRound, had = s.settings && s.settings.count;   // carry over the old single setting
+      s.settings = Object.assign({}, DEFAULTS, s.settings); delete s.settings.rounds; delete s.settings.perRound;
+      s.settings.count = Object.assign({}, DEFAULTS.count, per ? { maths: per, english: per, third: per } : {}, had || {});
+      return s;
+    }
+  } catch (e) { /* start fresh */ }
   return { v: 1, pin: null, settings: JSON.parse(JSON.stringify(DEFAULTS)), kids: [], active: null };
 }
 let S = load();
@@ -66,20 +74,31 @@ function skillsFor(k, subject) {
   const now = CURRICULUM[subject][lvl].map(s => ({ s, w: s.weight })), before = lvl > 0 ? CURRICULUM[subject][lvl - 1].map(s => ({ s, w: s.weight * 0.3 })) : [];   // some revision of last year
   return now.concat(before).map(x => { const st = k.skills[x.s.id]; const acc = st && st.n >= 3 ? st.r / st.n : null; return { s: x.s, w: x.w * (acc === null ? 1.2 : 1 + 1.8 * (1 - acc)) }; });   // weaker skills come up more
 }
+const sigOf = q => { let h = 2166136261; for (const c of q.prompt + '|' + (q.visual || '') + '|' + q.answer + '|' + JSON.stringify([q.start, q.goal, q.ball, q.blocks, q.hole])) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
 function makeRound(k, subject, n) {
-  const pool = skillsFor(k, subject), out = [], used = {}, seen = new Set();
+  if (subject === 'mix') {   // a real mix: Life skills, Word problems and Puzzles take turns, in a shuffled order
+    const order = []; while (order.length < n) order.push(...shuffle(THIRD));
+    const parts = {}; THIRD.forEach(s => (parts[s] = makeRound(k, s, order.slice(0, n).filter(x => x === s).length)));
+    return order.slice(0, n).map(s => ({ ...parts[s].shift(), subject: s }));
+  }
+  const pool = skillsFor(k, subject), out = [], used = {}, seen = new Set(), old = new Set(k.seen || []);
   for (let guard = 0; out.length < n && guard < n * 40; guard++) {
     let r = Math.random() * pool.reduce((a, x) => a + x.w, 0), pickd = pool[0];
     for (const x of pool) { r -= x.w; if (r <= 0) { pickd = x; break; } }
     const id = pickd.s.id;
     if ((used[id] || 0) >= Math.max(2, Math.ceil(n / 4))) continue;
     if (out.length && out[out.length - 1].skill === id && pool.length > 2) continue;
-    let q; try { q = pickd.s.gen(); } catch (e) { continue; }
-    const sig = q.prompt + '|' + (q.visual || '') + '|' + q.answer;
+    let q = null;
+    for (let t = 0; t < 14; t++) {   // try for one this child hasn't had recently
+      let c; try { c = pickd.s.gen(); } catch (e) { continue; }
+      q = c; if (!old.has(sigOf(c)) && !seen.has(sigOf(c))) break;
+    }
+    if (!q) continue;
+    const sig = sigOf(q);
     if (seen.has(sig)) continue;
     // Spelling: sometimes listen and type, when the device can speak
     if (q.word && canSpeak && voice && k.year >= 1 && Math.random() < 0.4) q = { ...q, kind: 'text', prompt: 'Listen, then type the word.', say: `${q.word}.`, choiceOptions: q.options, options: null, listen: true };
-    seen.add(sig); used[id] = (used[id] || 0) + 1; out.push({ ...q, skill: id, skillName: pickd.s.name });
+    seen.add(sig); used[id] = (used[id] || 0) + 1; out.push({ ...q, skill: id, skillName: pickd.s.name, sig, subject });
   }
   return out;
 }
@@ -106,7 +125,8 @@ function render() {
 const header = (back, title, extra = '') => `<header class="bar">${back ? `<button class="link" data-act="${back}">‹ Back</button>` : '<span></span>'}<span class="title">${title}</span>${extra || '<span></span>'}</header>`;
 const starCount = n => `<span class="stars-pill" aria-label="${n} stars"><svg viewBox="0 0 24 24" class="star-ico"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>${n}</span>`;
 const triesLeft = k => (S.settings.tries ? Math.max(0, S.settings.tries + (k.extra && k.extra.date === today() ? k.extra.n : 0) - ((k.tries && k.tries.date === today()) ? k.tries.n : 0)) : Infinity);
-const rounds = () => ['maths', 'english', S.settings.third === 'mix' ? pick(THIRD) : S.settings.third];
+const rounds = () => ['maths', 'english', S.settings.third];
+const countOf = s => Math.max(1, Math.min(30, (S.settings.count || DEFAULTS.count)[s === 'maths' || s === 'english' ? s : 'third'] || 10));
 const stopSheet = () => (sess && sess.stopAsk ? `<div class="sheet-back"><div class="sheet" role="dialog" aria-label="Stop the session?"><h2>Stop this session?</h2><p>It will count as one of today's tries.</p><button class="btn primary" data-act="stop-no" autofocus>Keep going</button><button class="btn" data-act="stop-yes">Stop</button></div></div>` : '');
 
 const SCREENS = {
@@ -132,8 +152,8 @@ const SCREENS = {
       <div class="me">${sticker(kid.avatar, 'huge')}<h1>Hi ${esc(kid.name)}!</h1>${kid.streak && kid.streak.n > 1 && kid.streak.last >= yesterday() ? `<p class="streak">${kid.streak.n} days in a row</p>` : ''}</div>
       <section class="session-card">
         <h2>Today's session</h2>
-        <div class="route">${rs.map((s, i) => (i === 2 && S.settings.third === 'mix' ? '<span class="subj mix"><b>?</b>A surprise round</span>' : `<span class="subj ${s}"><b>${SUBJ[s].mark}</b>${SUBJ[s].name}</span>`) + (i < rs.length - 1 ? '<span class="arrow" aria-hidden="true"></span>' : '')).join('')}</div>
-        <p>${rs.length * S.settings.perRound} questions. Score <b>${S.settings.pass}%</b> to earn your computer time.</p>
+        <div class="route">${rs.map((s, i) => `<span class="subj ${s}"><b>${SUBJ[s].mark}</b>${SUBJ[s].name}</span>` + (i < rs.length - 1 ? '<span class="arrow" aria-hidden="true"></span>' : '')).join('')}</div>
+        <p>${rs.reduce((a, s) => a + countOf(s), 0)} questions. Score <b>${S.settings.pass}%</b> to earn your computer time.</p>
         ${left > 0 ? `<button class="btn primary big" data-act="start" autofocus>Start</button><p class="small muted">${left === Infinity ? '' : `${left} ${left === 1 ? 'try' : 'tries'} left today`}</p>`
           : `<p class="notice">That's all your tries for today. Come back tomorrow, or ask a grown-up for an extra try.</p>`}
         ${last && last.at && new Date(last.at).toLocaleDateString('en-CA') === today() ? `<p class="small muted">Last try today: ${last.score}% ${last.pass ? '(passed)' : ''}</p>` : ''}
@@ -145,9 +165,9 @@ const SCREENS = {
       <div class="round-intro ${s}"><span class="round-no">Round ${sess.r + 1} of ${sess.rounds.length}</span><span class="big-mark">${SUBJ[s].mark}</span><h1>${SUBJ[s].name}</h1><p>${sess.qs[sess.r].length} questions</p></div>
       <button class="btn primary big" data-act="begin" autofocus>Go!</button></main>${stopSheet()}`; },
   q: () => {
-    const s = sess.rounds[sess.r], q = sess.qs[sess.r][sess.i], a = sess.answered, marks = sess.marks[sess.r];
+    const s0 = sess.rounds[sess.r], q = sess.qs[sess.r][sess.i], a = sess.answered, marks = sess.marks[sess.r], s = s0 === 'mix' ? q.subject : s0;
     return `<main class="quiz ${s}">
-      <header class="qbar"><button class="stop" data-act="back" aria-label="Stop the session">✕</button><span class="subj ${s}"><b>${SUBJ[s].mark}</b>${SUBJ[s].name}</span>
+      <header class="qbar"><button class="stop" data-act="back" aria-label="Stop the session">✕</button><span class="subj ${s}"><b>${SUBJ[s].mark}</b>${s0 === 'mix' ? 'Mixed: ' : ''}${SUBJ[s].name}</span>
         <div class="chart" aria-label="Question ${sess.i + 1} of ${sess.qs[sess.r].length}">${sess.qs[sess.r].map((_, i) => `<span class="slot ${marks[i] === true ? 'won' : marks[i] === false ? 'miss' : i === sess.i ? 'now' : ''}">${marks[i] === true ? '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>' : ''}</span>`).join('')}</div>
         ${canSpeak ? '<button class="say" data-act="say" aria-label="Read the question aloud"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4zM14 3.2v2.1a7 7 0 010 13.4v2.1a9 9 0 000-17.6z"/></svg></button>' : '<span></span>'}</header>
       <section class="question ${q.wide ? 'wide' : ''}">
@@ -285,9 +305,9 @@ function rulesTab() {
   const st = S.settings, seg = (key, vals, label) => `<div class="setting"><span>${label}</span><div class="seg">${vals.map(([v, l]) => `<button class="${String(st[key]) === String(v) ? 'on' : ''}" data-act="set" data-k="${key}" data-v="${v}">${l}</button>`).join('')}</div></div>`;
   return `<section class="panel">
     ${seg('pass', [[60, '60%'], [70, '70%'], [80, '80%'], [90, '90%'], [100, '100%']], 'Pass mark')}
-    ${seg('perRound', [[5, '5'], [8, '8'], [10, '10'], [15, '15']], 'Questions per round')}
+    <div class="setting"><span>Questions in each round</span><div class="counts">${[['maths', 'Maths'], ['english', 'English'], ['third', 'Third round']].map(([k, l]) => `<div class="count"><small>${l}</small><div class="stepper"><button data-act="cnt" data-k="${k}" data-d="-1" aria-label="Fewer ${l} questions" ${st.count[k] <= 1 ? 'disabled' : ''}>−</button><b>${st.count[k]}</b><button data-act="cnt" data-k="${k}" data-d="1" aria-label="More ${l} questions" ${st.count[k] >= 30 ? 'disabled' : ''}>+</button></div></div>`).join('')}</div></div>
     <div class="setting"><span>Rounds<small class="muted"> (Maths and English are always included)</small></span><span></span></div>
-    ${seg('third', [['life', 'Life skills'], ['words', 'Word problems'], ['puzzles', 'Puzzles'], ['mix', 'Mix']], 'Third round')}
+    ${seg('third', [['life', 'Life skills'], ['words', 'Word problems'], ['puzzles', 'Puzzles'], ['mix', 'Mix of all three']], 'Third round')}
     ${seg('tries', [[1, '1'], [2, '2'], [3, '3'], [0, 'No limit']], 'Tries per day')}
     ${seg('read', [['auto', 'Up to Year 2'], ['always', 'Always'], ['off', 'Off']], 'Read questions aloud')}
     ${seg('sound', [[true, 'On'], [false, 'Off']], 'Sounds')}
@@ -300,7 +320,7 @@ function historyTab() {
   const weak = Object.entries(k.skills).filter(([, v]) => v.n >= 4).map(([id, v]) => ({ id, acc: v.r / v.n, n: v.n, name: v.name })).sort((a, b) => a.acc - b.acc).slice(0, 5).filter(x => x.acc < 0.8);
   return `<section class="panel"><div class="seg kids-seg">${S.kids.map(x => `<button class="${x.id === k.id ? 'on' : ''}" data-act="hist-kid" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>
     ${weak.length ? `<h3>Worth practising</h3><ul class="weak">${weak.map(w => `<li>${esc(w.name || w.id)} <small>${Math.round(w.acc * 100)}% right over ${w.n} questions</small></li>`).join('')}</ul>` : ''}
-    <h3>Sessions</h3>${k.history.length ? `<div class="tbl"><table><tr><th>When</th><th>Maths</th><th>English</th><th>Third round</th><th>Score</th><th>Time</th></tr>${k.history.slice(0, 60).map(h => { const third = Object.keys(h.res).find(x => THIRD.includes(x)); return `<tr class="${h.pass ? 'pass' : ''}"><td>${new Date(h.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} ${new Date(h.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</td>${['maths', 'english'].map(s => `<td>${h.res[s] ? `${h.res[s][0]}/${h.res[s][1]}` : '–'}</td>`).join('')}<td>${third ? `${SUBJ[third].name}: ${h.res[third][0]}/${h.res[third][1]}` : '–'}</td><td><b>${h.score}%</b> ${h.pass ? 'passed' : h.early ? 'stopped early' : ''}</td><td>${Math.max(1, Math.round(h.secs / 60))} min</td></tr>`; }).join('')}</table></div>` : '<p class="muted">No sessions yet.</p>'}</section>`;
+    <h3>Sessions</h3>${k.history.length ? `<div class="tbl"><table><tr><th>When</th><th>Maths</th><th>English</th><th>Third round</th><th>Score</th><th>Time</th></tr>${k.history.slice(0, 60).map(h => { const third = Object.keys(h.res).find(x => x !== 'maths' && x !== 'english'); return `<tr class="${h.pass ? 'pass' : ''}"><td>${new Date(h.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} ${new Date(h.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</td>${['maths', 'english'].map(s => `<td>${h.res[s] ? `${h.res[s][0]}/${h.res[s][1]}` : '–'}</td>`).join('')}<td>${third ? `${SUBJ[third].name}: ${h.res[third][0]}/${h.res[third][1]}` : '–'}</td><td><b>${h.score}%</b> ${h.pass ? 'passed' : h.early ? 'stopped early' : ''}</td><td>${Math.max(1, Math.round(h.secs / 60))} min</td></tr>`; }).join('')}</table></div>` : '<p class="muted">No sessions yet.</p>'}</section>`;
 }
 
 /* ---------- playing ---------- */
@@ -317,7 +337,7 @@ function autoSpeak() {
 function startSession() {
   const rs = rounds(); if (!rs.length) return;
   const t = today(); kid.tries = kid.tries && kid.tries.date === t ? { date: t, n: kid.tries.n + 1 } : { date: t, n: 1 };
-  sess = { rounds: rs, r: 0, i: 0, qs: rs.map(s => makeRound(kid, s, S.settings.perRound)), res: {}, marks: rs.map(() => []), started: Date.now(), tray: [], answered: null };
+  sess = { rounds: rs, r: 0, i: 0, qs: rs.map(s => makeRound(kid, s, countOf(s))), res: {}, marks: rs.map(() => []), started: Date.now(), tray: [], answered: null };
   rs.forEach(s => (sess.res[s] = [0, 0]));
   S.active = { kid: kid.id, started: sess.started, res: sess.res, planned: sess.qs.reduce((a, q) => a + q.length, 0), last: Date.now() };
   save(); go('intro');
@@ -338,6 +358,7 @@ function answer(given) {
   sess.res[s][1]++; if (ok) sess.res[s][0]++;
   sess.marks[sess.r][sess.i] = ok;
   const st = (kid.skills[q.skill] = kid.skills[q.skill] || { n: 0, r: 0, name: q.skillName }); st.n++; if (ok) st.r++; st.name = q.skillName;
+  kid.seen = kid.seen || []; if (q.sig) { kid.seen.push(q.sig); if (kid.seen.length > 2000) kid.seen.splice(0, kid.seen.length - 2000); }
   if (S.active) { S.active.res = sess.res; S.active.last = Date.now(); }
   save();
   (ok ? SND.right : SND.wrong)();
@@ -422,6 +443,7 @@ document.addEventListener('click', e => {
   else if (a === 'lock-out') { pin = ''; go('who'); }
   else if (a === 'tab') { tab = b.dataset.t; render(); }
   else if (a === 'hist-kid') { histKid = b.dataset.id; render(); }
+  else if (a === 'cnt') { const k = b.dataset.k; S.settings.count[k] = Math.max(1, Math.min(30, S.settings.count[k] + +b.dataset.d)); save(); render(); }
   else if (a === 'set') { const k = b.dataset.k, v = b.dataset.v; S.settings[k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; save(); render(); }
   else if (a === 'round-toggle') { const s = b.dataset.s; if (S.settings.rounds[s] && rounds().length === 1) return; S.settings.rounds[s] = !S.settings.rounds[s]; save(); render(); }
   else if (a === 'change-pin') { pin = ''; setupPin = ''; pinNext = 'change'; go('setup'); }

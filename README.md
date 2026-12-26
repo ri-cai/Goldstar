@@ -1,9 +1,9 @@
 # Gold Star
 
 Fun revision sessions for Reception to Year 6. Each session has three rounds: Maths, English, and a third round the
-grown-ups choose (Life skills, Word problems, Puzzles, or a mix). A child who scores the pass mark has earned their computer time.
+grown-ups choose (Life skills, Word problems, Puzzles, or a mixed round that alternates between all three). A child who scores the pass mark has earned their computer time.
 
-- **206 skills** following the National Curriculum for England. Questions are made fresh every time, so they can't be memorised.
+- **260 skills** following the National Curriculum for England. Questions are made fresh every time from mixed names, numbers, settings and sentences, so they can't be memorised, and each child's last 2,000 questions are remembered so they don't come round again.
   - Maths: counting with pictures, number bonds, times tables up to the Year 4 check, fractions, percentages, algebra, area and volume.
   - English: phonics with pictures, the statutory spelling lists, grammar and punctuation, and short reading comprehension stories.
   - Life skills: coins, paying exact amounts, change, best buys, saving and discounts, clocks, the 24-hour clock and timetables.
@@ -14,7 +14,7 @@ grown-ups choose (Life skills, Word problems, Puzzles, or a mix). A child who sc
 - Stars, a daily streak and a sticker book of 60 collectible creatures.
 - Read-aloud for younger children, using the computer's own voices.
 - A grown-ups area behind a PIN: children's profiles and school years (with different levels per subject if needed),
-  the pass mark, questions per round, which rounds to include, tries per day and a full history of sessions.
+  the pass mark, how many questions in each round (set separately, 1 to 30), which rounds to include, tries per day and a full history of sessions.
 - Every screen has a way back, and the phone's back gesture works. Children can stop a session with ✕, but a stopped,
   closed or refreshed session still counts as one of the day's tries and shows in the history as "stopped early".
 - **Private:** no accounts, no ads, no tracking. Everything stays on this computer.

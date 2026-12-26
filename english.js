@@ -1,6 +1,6 @@
 // Gold Star: English, Reception to Year 6. Spelling lists are the statutory lists from the National Curriculum
 // for England (Crown copyright, Open Government Licence). Stories and passages are written for Gold Star.
-const CVC = [['cat', '🐱'], ['dog', '🐶'], ['pig', '🐷'], ['sun', '☀️'], ['bus', '🚌'], ['hat', '🎩'], ['bed', '🛏️'], ['fox', '🦊'], ['hen', '🐔'], ['box', '📦'], ['bat', '🦇'], ['map', '🗺️'], ['pen', '🖊️'], ['bug', '🐛'], ['egg', '🥚'], ['van', '🚐'], ['web', '🕸️'], ['rat', '🐀'], ['cup', '🍵'], ['leg', '🦵']];
+const CVC = [['net', '🥅'], ['pan', '🍳'], ['bin', '🗑️'], ['ant', '🐜'], ['nut', '🥜'], ['tap', '🚰'], ['pin', '📌'], ['gem', '💎'], ['tub', '🛁'], ['cab', '🚕'], ['bag', '👜'], ['cap', '🧢'], ['ram', '🐏'], ['cow', '🐮'], ['cat', '🐱'], ['dog', '🐶'], ['pig', '🐷'], ['sun', '☀️'], ['bus', '🚌'], ['hat', '🎩'], ['bed', '🛏️'], ['fox', '🦊'], ['hen', '🐔'], ['box', '📦'], ['bat', '🦇'], ['map', '🗺️'], ['pen', '🖊️'], ['bug', '🐛'], ['egg', '🥚'], ['van', '🚐'], ['web', '🕸️'], ['rat', '🐀'], ['cup', '🍵'], ['leg', '🦵']];
 const SPELL = {
   1: 'the a do to today of said says are were was is his has you your they be he me she we no go so by my here there where love come some one once ask friend school put push pull full house our'.split(' '),
   2: 'door floor poor because find kind mind behind child children wild climb most only both old cold gold hold told every everybody even great break steak pretty beautiful after fast last past father class grass pass plant path bath hour move prove improve sure sugar eye could should would who whole any many clothes busy people water again half money parents Christmas'.split(' '),
@@ -48,6 +48,13 @@ skill('english', 0, 'rhyme', 'Rhyming words', () => {
 }, 1);
 const R_SENT = [['The cat is on the mat.', 'Where is the cat?', 'On the mat', ['In a box', 'Up a tree']], ['The pig is pink.', 'What colour is the pig?', 'Pink', ['Blue', 'Green']], ['Sam has a red hat.', 'What colour is the hat?', 'Red', ['Yellow', 'Black']], ['The dog can dig.', 'What can the dog do?', 'Dig', ['Fly', 'Read']], ['A big bus is at the shop.', 'Where is the bus?', 'At the shop', ['At the zoo', 'In the sea']], ['The hen sat on ten eggs.', 'How many eggs?', 'Ten', ['Two', 'One']]];
 skill('english', 0, 'sentence', 'Reading a sentence', () => {
+  const ANIMAL = ['cat', 'dog', 'pig', 'hen', 'fox', 'duck', 'frog', 'cow', 'bee', 'owl'], COL = ['red', 'blue', 'green', 'pink', 'black', 'yellow'], CAN = ['run', 'jump', 'swim', 'hop', 'dig', 'sing'], AT = ['on the mat', 'in the box', 'under the bed', 'in the sun', 'on the log', 'in the van'], OBJ = ['hat', 'bag', 'cup', 'box', 'pen', 'bus'], NM = ['Sam', 'Mia', 'Ben', 'Isla', 'Tom', 'Ava', 'Leo', 'Zara'];
+  const an = pick(ANIMAL), k = ri(0, 3);
+  if (k === 0) { const c = pick(COL); return { prompt: `What colour is the ${an}?`, visual: `<p class="read-line">The ${an} is ${c}.</p>`, kind: 'choice', options: shuffle([c, ...shuffle(COL.filter(x => x !== c)).slice(0, 2)].map(x => x[0].toUpperCase() + x.slice(1))), answer: c[0].toUpperCase() + c.slice(1), explain: `The sentence says the ${an} is ${c}.` }; }
+  if (k === 1) { const v = pick(CAN), cap1 = x => x[0].toUpperCase() + x.slice(1); return { prompt: `What can the ${an} do?`, visual: `<p class="read-line">The ${an} can ${v}.</p>`, kind: 'choice', options: shuffle([v, ...shuffle(CAN.filter(x => x !== v)).slice(0, 2)]).map(cap1), answer: cap1(v), explain: `The sentence says the ${an} can ${v}.` }; }
+  if (k === 2) { const at = pick(AT), cap1 = x => x[0].toUpperCase() + x.slice(1); return { prompt: `Where is the ${an}?`, visual: `<p class="read-line">The ${an} is ${at}.</p>`, kind: 'choice', options: shuffle([at, ...shuffle(AT.filter(x => x !== at)).slice(0, 2)]).map(cap1), answer: cap1(at), explain: `The sentence says the ${an} is ${at}.` }; }
+  const n = pick(NM), c = pick(COL), o = pick(OBJ), right = `A ${c} ${o}`;
+  return { prompt: `What does ${n} have?`, visual: `<p class="read-line">${n} has a ${c} ${o}.</p>`, kind: 'choice', options: shuffle([right, `A ${pick(COL.filter(x => x !== c))} ${o}`, `A ${c} ${pick(OBJ.filter(x => x !== o))}`]), answer: right, explain: `The sentence says ${n} has a ${c} ${o}.` };
   const [s, q, a, w] = pick(R_SENT);
   return { prompt: q, visual: `<p class="read-line">${s}</p>`, kind: 'choice', options: shuffle([a, ...w]), answer: a, explain: `The sentence says: “${s}”` };
 }, 1.2);
@@ -208,4 +215,4 @@ const STORIES = [
 for (const y of [0, 1, 2, 3, 4, 5, 6]) skill('english', y, 'read', 'Reading comprehension', () => {
   const here = STORIES.filter(s => s[0] === y), [, title, text, qs] = pick(here.length ? here : STORIES.filter(s => s[0] === Math.max(1, y - 1))), [q, a, w] = pick(qs);
   return { prompt: q, visual: `<article class="story"><h3>${title}</h3><p>${text}</p></article>`, kind: 'choice', options: shuffle([a, ...w]), answer: a, explain: 'Look back at the text to find the answer.', wide: true };
-}, y === 0 ? 0.6 : 1.4);
+}, y === 0 ? 0.4 : 0.5);   // hand-written stories: the generated ones come up more often

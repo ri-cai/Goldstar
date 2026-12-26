@@ -4,10 +4,10 @@ const objs = (e, n, gone = 0) => `<div class="objs">${Array.from({ length: n }, 
 const tenFrame = n => `<div class="frame">${Array.from({ length: 10 }, (_, i) => `<span class="${i < n ? 'on' : ''}"></span>`).join('')}</div>`;
 const SHAPES = {
   circle: '<circle cx="50" cy="50" r="38"/>', square: '<rect x="14" y="14" width="72" height="72"/>', triangle: '<polygon points="50,10 90,86 10,86"/>',
-  rectangle: '<rect x="6" y="26" width="88" height="48"/>', pentagon: '<polygon points="50,8 92,39 76,88 24,88 8,39"/>',
-  hexagon: '<polygon points="27,10 73,10 96,50 73,90 27,90 4,50"/>', octagon: '<polygon points="34,6 66,6 94,34 94,66 66,94 34,94 6,66 6,34"/>',
+  rectangle: '<rect x="6" y="26" width="88" height="48"/>', oval: '<ellipse cx="50" cy="50" rx="44" ry="30"/>', star: '<polygon points="50,6 61,38 95,38 67,58 78,92 50,71 22,92 33,58 5,38 39,38"/>', heart: '<path d="M50,88 C10,60 4,32 24,20 C38,12 48,22 50,30 C52,22 62,12 76,20 C96,32 90,60 50,88Z"/>', semicircle: '<path d="M8,70 A42,42 0 0 1 92,70 Z"/>', pentagon: '<polygon points="50,8 92,39 76,88 24,88 8,39"/>',
+  hexagon: '<polygon points="27,10 73,10 96,50 73,90 27,90 4,50"/>', heptagon: '<polygon points="50,6 85,23 94,61 70,92 30,92 6,61 15,23"/>', parallelogram: '<polygon points="26,22 96,22 74,78 4,78"/>', trapezium: '<polygon points="30,24 70,24 94,78 6,78"/>', rhombus: '<polygon points="50,6 88,50 50,94 12,50"/>', octagon: '<polygon points="34,6 66,6 94,34 94,66 66,94 34,94 6,66 6,34"/>',
 };
-const SIDES = { triangle: 3, square: 4, rectangle: 4, pentagon: 5, hexagon: 6, octagon: 8 };
+const SIDES = { triangle: 3, square: 4, rectangle: 4, pentagon: 5, hexagon: 6, heptagon: 7, octagon: 8, parallelogram: 4, trapezium: 4, rhombus: 4 };
 const shapeSvg = s => `<svg class="shape" viewBox="0 0 100 100" aria-label="${s}">${SHAPES[s]}</svg>`;
 const frac = (a, b) => `${a}/${b}`;
 const sn = n => (n < 0 ? '−' + Math.abs(n) : String(n));   // a printed minus sign, as in maths books
@@ -36,8 +36,8 @@ skill('maths', 0, 'bonds', 'Number bonds to 10', () => {
   return { prompt: `${n} and how many more make 10?`, visual: tenFrame(n), kind: 'choice', options: options(10 - n, near(10 - n, [1, 2], 0)), answer: 10 - n, explain: `${n} + ${10 - n} = 10. Count the empty spaces!` };
 });
 skill('maths', 0, 'shapes', 'Shapes', () => {
-  const all = ['circle', 'square', 'triangle', 'rectangle'], s = pick(all);
-  const opts = shuffle(all);
+  const all = ['circle', 'square', 'triangle', 'rectangle', 'oval', 'star', 'heart', 'semicircle'], s = pick(all);
+  const opts = shuffle([s, ...shuffle(all.filter(x => x !== s)).slice(0, 3)]);
   return { prompt: `Which one is a ${s}?`, kind: 'choice', html: true, options: opts.map(shapeSvg), answer: shapeSvg(s), explain: `A ${s} looks like this.` };
 });
 skill('maths', 0, 'double', 'Doubles', () => {
@@ -120,8 +120,8 @@ skill('maths', 2, 'story', 'Word problems', () => {
   return { prompt: `${name} has ${a} ${item} and gives away ${b}. How many are left?`, kind: 'number', answer: a - b, explain: `Giving away means take away: ${a} − ${b} = ${a - b}.` };
 });
 skill('maths', 2, 'sides', 'Sides of shapes', () => {
-  const s = pick(Object.keys(SIDES));
-  return { prompt: `How many sides does a ${s} have?`, visual: shapeSvg(s), kind: 'choice', options: options(SIDES[s], [3, 4, 5, 6, 8]), answer: SIDES[s], explain: `Count the straight sides: a ${s} has ${SIDES[s]}.` };
+  const s = pick(Object.keys(SIDES)), corners = Math.random() < 0.4;
+  return { prompt: `How many ${corners ? 'corners (vertices)' : 'sides'} does a ${s} have?`, visual: shapeSvg(s), kind: 'choice', options: options(SIDES[s], shuffle([3, 4, 5, 6, 7, 8])), answer: SIDES[s], explain: `Count the ${corners ? 'corners' : 'straight sides'}: a ${s} has ${SIDES[s]}. A flat shape with straight sides has the same number of corners as sides.` };
 });
 
 /* ---------- Year 3 ---------- */

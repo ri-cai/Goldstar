@@ -4,6 +4,8 @@
 const YEARS = ['Reception', 'Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5', 'Year 6'];
 const CURRICULUM = { maths: [[], [], [], [], [], [], []], english: [[], [], [], [], [], [], []], life: [[], [], [], [], [], [], []] };
 
+// Genuinely random: the browser's cryptographic random source, used by every question.
+if (globalThis.crypto && crypto.getRandomValues) { const buf = new Uint32Array(512); let at = 512; Math.random = () => { if (at >= 512) { crypto.getRandomValues(buf); at = 0; } return buf[at++] / 4294967296; }; }
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));   // a whole number from a to b
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
