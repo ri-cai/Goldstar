@@ -136,6 +136,18 @@ main.wide-page { max-width: 980px; }
 .clock { width: 230px; height: 230px; } .clock .face { fill: #fff; stroke: var(--ink); stroke-width: 3; }
 .clock text { font: 600 9px Fredoka, sans-serif; text-anchor: middle; fill: var(--ink); } .clock .tick { stroke: #9DB0CC; stroke-width: .6; } .clock .tick5 { stroke: var(--ink); stroke-width: 1.4; }
 .clock .hands line { stroke: var(--ink); } .clock .pin { fill: var(--bad); }
+.gloss { display: inline; padding: 0; margin: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline dotted #D2691E 2px; text-underline-offset: 3px; cursor: pointer; }
+.gloss[data-open="1"] { background: #FFF1DB; border-radius: 4px; }
+.gloss-pop { position: absolute; z-index: 50; background: #1D2B4F; color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 16px; line-height: 1.35; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.challenge-tag { background: #EDE7FF; color: #4B3BA6; } .challenge-tag small { font-weight: 600; opacity: .85; }
+.review-tag { display: inline-block; margin: 0 0 6px; padding: 3px 10px; border-radius: 999px; background: #FFF1DB; color: #8A4B08; font-size: 14px; font-weight: 700; }
+.fl-q { font-size: 44px; margin: 8px 0; } .fl-was { color: #B42318; font-size: 28px; }
+.fl-bar { height: 10px; background: #E5E8EF; border-radius: 999px; overflow: hidden; margin: 6px auto 12px; max-width: 320px; } .fl-bar span { display: block; height: 100%; background: #2E9E5B; transition: width .1s linear; }
+.fl-ans { font-size: 34px; width: 160px; text-align: center; padding: 8px; border: 3px solid #1D2B4F; border-radius: 12px; }
+.fl-result { font-size: 18px; margin: 8px 0 14px; }
+.prog-counts span { display: inline-block; margin: 0 8px 6px 0; padding: 3px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; } .prog-counts .m { background: #DDF4E4; color: #1E6B3A; } .prog-counts .w { background: #FFF1DB; color: #8A4B08; } .prog-counts .h { background: #FDE2E1; color: #9F1C14; } .prog-counts .s { background: #E8E3FF; color: #4B3BA6; }
+.prog-list { margin: 0 0 10px 18px; padding: 0; } .prog-list li { margin: 2px 0; } .prog-subj { border-top: 1px solid #E5E8EF; padding-top: 6px; }
+.nvr-mat { display: grid; grid-template-columns: repeat(2, auto); gap: 6px; justify-content: center; align-items: center; } .nvr-q { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border: 2px dashed #1D2B4F; border-radius: 6px; font-size: 26px; font-weight: 700; } .nvr-arrow { display: inline-flex; align-items: center; padding: 0 2px; font-weight: 700; }
 .dothint { margin: 6px 0 0; font-size: 13px; color: var(--muted, #6b7280); text-align: center; } .dothint b { font-size: 1.25em; }
 .tt { border-collapse: collapse; font-size: 19px; margin: 0 auto; } .tt th, .tt td { border: 2px solid var(--ink); padding: 6px 12px; } .tt th { background: #FFF4D6; text-align: left; white-space: normal; overflow-wrap: anywhere; max-width: 7.5em; line-height: 1.15; }
 @media (max-width: 430px) { .tt { font-size: 17px; } .tt th, .tt td { padding: 5px 7px; } }
@@ -305,6 +317,7 @@ tr.pass td:nth-child(5) b { color: var(--good); }
 <script src="english.js"></script>
 <script src="english_more.js"></script>
 <script src="english_banks.js"></script>
+<script src="stories_more.js"></script>
 <script src="life.js"></script>
 <script src="words.js"></script>
 <script src="scenarios.js"></script>
@@ -314,7 +327,19 @@ tr.pass td:nth-child(5) b { color: var(--good); }
 <script src="eleven.js"></script>
 <script src="eleven_english.js"></script>
 <script src="eleven_maths.js"></script>
+<script src="book.js"></script>
+<script src="book2.js"></script>
+<script src="wordbank.js"></script>
+<script src="words_more.js"></script>
+<script src="puzzles_more.js"></script>
+<script src="eleven_types.js"></script>
+<script src="nvr_grids.js"></script>
+<script src="english_extra.js"></script>
+<script src="life_more.js"></script>
 <script src="creatures.js"></script>
+<script src="syllabus_fill.js"></script>
+<script src="polish.js"></script>
 <script src="app.js"></script>
+<script src="features.js"></script>
 </body>
 </html>

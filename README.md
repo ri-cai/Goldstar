@@ -123,3 +123,104 @@ lists, sample papers and practice-book contents (GL, CEM, ISEB, CAT4 styles): fo
 two-way tables, function machines, magic squares, line graphs, arrangements, roots, nets, verbal classification,
 number analogies, definitions, alphabet positions, grid rotation, symmetry completion, spelling, proverbs, prefixes and
 tenses. All questions are original and generated, not copied from published papers.
+
+## Practice book (book.js)
+
+Hand-written problems, each with a check that recomputes its answer: 40 multi-step 11+ problem-solving questions in five
+themes (money, time and journeys, shapes and measures, number puzzles, data and logic), with wrong answers built from
+typical slips, and 20 word problems for Years 2 to 6 in the everyday rounds.
+
+## Practice book, part 2 (book2.js)
+
+Thinking skills: 28 more 11+ problems (logic puzzles, working backwards, patterns), a "Reasoning" type for Years 1 to 6
+(always/sometimes/never true, true or false, spot the mistake: 36 statements, the number ones checked by brute force), and
+four more word problems for each of Years 2 to 6.
+
+## Word problems (wordbank.js)
+
+At least 50 different word problems for every year from 1 to 6 (Years 2 to 6 also keep the 8 fixed book problems), in four
+types per year: money, number, time and measures, and puzzles and patterns. Each problem is its own story; its numbers
+change a little each time, within the year's range, so it can be practised again.
+
+## 11+ sub-skills and new types (eleven_types.js)
+
+Like a practice book, each exam question type is split into the sub-skills that get their own pages (for example ten
+kinds of number series, seven kinds of number relationship, five kinds of letter code and ten kinds of analogy), and
+further types from 11+ syllabus guides and practice-paper contents were added (letter values, dictionary order, rhymes,
+word chains, front letters, calendar, age, queue, compass and time logic, syllogisms; Venn, two-way tables, roots and
+more in maths; apostrophes, speech, commas, colons, conjunctions, passive and reported speech, suffixes, roots, figurative
+language and plurals in English). Types per paper: verbal reasoning 100, maths 121, non-verbal reasoning 48, English 33.
+Word answers were checked against a 105,000-word dictionary so that no wrong option is also right.
+
+## Non-verbal grid types (nvr_grids.js) and more English
+
+Shaded-grid questions in GL and CEM style, each answer computed exactly and re-derived by the checks: turns, mirror lines,
+colour swaps and shifts on 3 × 3 and 4 × 4 grids, combining two grids, grid series, analogies, odd one out, matrices,
+counting, lines of symmetry, hidden patterns, missing pieces, same-pattern-turned and folding. English adds spelling by
+rule and grammar and reading skills (agreement, I or me, fewer or less, comparatives, double negatives, there/their,
+relative pronouns, modals, prepositions, determiners, contractions, adverbials, noun phrases, main clauses, collective
+nouns, onomatopoeia, fact or opinion, purpose, text types, order of events, titles) and comprehension by kind of text.
+Types per paper: verbal reasoning 100, non-verbal reasoning 100, maths 121, English 68.
+
+## More English (english_extra.js)
+
+11+ English reaches 100 types (hyphens, parenthesis, capitals, end punctuation, bullet points, perfect and progressive
+tenses, imperatives, kinds of adverb, conjunction types, subjunctive, Standard English verbs, adjective or adverb,
+participles, prefix and suffix meanings, shades of meaning, formal words, similes, metaphors, opposites in context,
+compound words, synonyms, viewpoint, poetry terms, genre, feelings, word choice, summaries, tense, headlines, tricky
+spellings). Study English reaches 101 types, each pitched at its year's National Curriculum level: easier than the 11+
+but proper study material, from first sounds and rhymes in Reception to the passive, ellipsis and Greek and Latin roots
+in Year 6.
+
+## Learning features (features.js)
+
+- Spaced review of skills: a skill missed in a session comes back after 1, 3 and 7 days as a fresh question (new numbers
+  or story, never the same question), until it is answered right each time. Reviews come first in the next round of
+  that subject, marked “Practising again”.
+- Fairer multiple choice: wrong options far from the answer (like 1 among answers in the thousands) are replaced with
+  near misses; ×10 slips are kept. In the study rounds, plain number questions are typed rather than picked.
+- Spelling: easy words are typed after hearing them; only commonly misspelled words (the KS2 statutory lists and
+  common exception words) stay as “which is spelled correctly?”.
+- Timed fluency sprint after the Maths round: 5, 6, 8 or 10 questions (Rules tab), number facts for the child's year,
+  6 to 12 seconds each, marked as soon as the answer is right.
+- Tap-to-define: harder words in reading passages are underlined; tapping shows a short definition. Words used in
+  the question or its options are left plain, so a definition never gives the answer away.
+- Progress tab for grown-ups: skills due for review, secure / getting there / needs help / slipping per subject,
+  and fluency sprint results.
+
+## Life skills and stories (life_more.js, stories_more.js)
+
+Life skills reaches 100 types: safety and health (road safety, who to ask for help, 999, online safety, first aid, food
+groups, food labels), measures in real life, time (class timetables, am and pm, days in months, leap years, time
+zones), and money and everyday adult skills (family tickets, bills, postage, wages, splitting bills, phone data, tax,
+loans, fuel, energy saving, standing charges, loyalty points, delivery charges). Reading passages now number 105:
+64 for the year groups (ten for each of Years 1 to 6) and 41 for the 11+, with harder words that can be tapped for a
+definition (238 words in the glossary; two or more per passage from Year 4 up).
+
+## Word problems and puzzles (words_more.js, puzzles_more.js)
+
+Word problems reaches 103 types: the 300 hand-written stories from the maths word bank also feed the Word problems
+round, grouped by what each story asks (change from coins or notes, saving up, rows and arrays, remainders, fractions of
+a group, rounding, sum and difference, hours later and earlier, capacity and more). Puzzles reaches 101 types: number
+logic (riddles, mini sudoku, greater-than puzzles, number walls, magic triangles, arithmagons, missing signs, brackets),
+counting and structure (squares in a grid, handshakes, routes, socks in the dark, painted cubes, fence posts, page
+digits), logic (seating, pets, race results, truth and lies, the heavy coin), words and codes (letter shifts, A = 1,
+anagrams, word ladders, hidden animals, riddles, picture puzzles) and shape and pattern. Logic puzzles are built from a
+hidden answer and re-solved by brute force in the checks, so exactly one answer fits.
+
+## Checkup (polish.js, syllabus_fill.js, challenge questions)
+
+- Every question passes through a final polish: “1 hours” → “1 hour” (and 50 other nouns), “a octagon” → “an octagon”,
+  “£4.9” → “£4.90”.
+- A range guard keeps study questions inside each year's National Curriculum number range (Reception to 20, Year 1 to
+  100, Year 2 to 100–200, Year 3 to 1,000, Year 4 to 10,000, Year 5 to 1,000,000), and no negative answers before
+  Year 4. Year 2 temperatures start at 0 °C; Year 2 digit cards and place-value riddles use two-digit numbers; the
+  Year 3 mass story stays within 1 kg.
+- Gaps found against the programmes of study were filled: Year 1 2D and 3D shapes and un-; Year 2 noun phrases, -ing
+  verbs and apostrophes for one owner; Year 3 tenths and parallel/perpendicular lines; Year 4 acute and obtuse angles,
+  time graphs and direct-speech punctuation; Year 5 rounding large numbers, related fractions, fractions × whole
+  numbers, area and perimeter of rectangles, metric conversions and commas that change meaning; Year 6 dividing and
+  adding unlike fractions and pie charts.
+- Challenge questions: 1 a round (2 in rounds of 15+), from harder types in the child's year or the next step of
+  something they know from the year above (Year 6: the 11+ bank). Only when recent accuracy in that subject is at least
+  70%. Tagged “Challenge ⭐”, a bonus star when right, never queued for review; on/off in Rules; results in Progress.

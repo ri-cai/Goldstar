@@ -144,8 +144,8 @@ skill('life', 0, 'days', 'Days of the week', () => {
   return { prompt: `What day comes ${after ? 'after' : 'before'} ${DAYS[i]}?`, kind: 'choice', options: options(a, shuffle(DAYS.filter(d => d !== a && d !== DAYS[i]))), answer: a, explain: `The days go: ${DAYS.join(', ')}.` };
 }, 0.8);
 skill('life', 0, 'meals', 'Times of day', () => {
-  const [q, a] = pick([['What meal do we usually eat in the morning?', 'Breakfast'], ['What meal do we usually eat in the middle of the day?', 'Lunch'], ['What meal do we usually eat in the evening?', 'Dinner']]);
-  return { prompt: q, kind: 'choice', options: ['Breakfast', 'Lunch', 'Dinner'], answer: a, explain: 'Breakfast is in the morning, lunch in the middle of the day and dinner in the evening.' };
+  const [q, a, opts] = pick([['What meal do we usually eat in the morning?', 'Breakfast', ['Breakfast', 'Lunch', 'Dinner']], ['What meal do we usually eat in the middle of the day?', 'Lunch', ['Breakfast', 'Lunch', 'Dinner']], ['What meal do we usually eat in the evening?', 'Dinner', ['Breakfast', 'Lunch', 'Dinner']], ['When do we usually go to sleep?', 'At night', ['In the morning', 'At lunchtime', 'At night']], ['When does the sun come up?', 'In the morning', ['In the morning', 'At night', 'At teatime']], ['When can we see the moon and stars best?', 'At night', ['At breakfast', 'At midday', 'At night']], ['When do we eat breakfast: before or after we wake up?', 'After we wake up', ['Before we wake up', 'After we wake up']]]);
+  return { prompt: q, kind: 'choice', options: opts, answer: a, explain: 'Morning comes first, then the middle of the day, then the evening and night.' };
 }, 0.8);
 skill('life', 1, 'oclock', "O'clock and half past", () => {
   const h = ri(1, 12), m = pick([0, 30]), right = says(h, m);

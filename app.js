@@ -87,6 +87,7 @@ function makeRound(k, subject, n) {
   }
   const pool = skillsFor(k, subject), out = [], used = {}, seen = new Set(), old = new Set(k.seen || []);
   let thisPass = new Set();   // no question type comes up twice in a set; types only repeat once every type has been used, and never back to back
+  if (typeof reviewQuestions === 'function') for (const rq of reviewQuestions(k, subject, n, seen, old)) { if (out.length >= n) break; out.push(rq); thisPass.add(rq.skillName); seen.add(rq.sig); used[rq.skill] = (used[rq.skill] || 0) + 1; }   // skills missed on earlier days come back as fresh questions
   for (let guard = 0; out.length < n && guard < n * 40; guard++) {
     const last = out.length ? out[out.length - 1].skillName : null;   // a type is its name, so this year's and last year's "Spelling" count as the same
     let avail = pool.filter(x => !thisPass.has(x.s.name) && x.s.name !== last);
@@ -103,9 +104,11 @@ function makeRound(k, subject, n) {
     const sig = sigOf(q);
     if (seen.has(sig)) continue;
     // Spelling: sometimes listen and type, when the device can speak
-    if (q.word && canSpeak && voice && k.year >= 1 && Math.random() < 0.4) q = { ...q, kind: 'text', prompt: 'Listen, then type the word.', say: `${q.word}.`, choiceOptions: q.options, options: null, listen: true };
+    if (q.word && canSpeak && voice && k.year >= 1 && (typeof isTricky !== 'function' || !isTricky(q.word) || Math.random() < 0.3)) q = { ...q, kind: 'text', prompt: 'Listen, then type the word.', say: `${q.word}.`, choiceOptions: q.options, options: null, listen: true };
+    if (typeof afterGen === 'function') q = afterGen(q, k, subject);   // fairer options; plain number questions typed
     seen.add(sig); used[id] = (used[id] || 0) + 1; thisPass.add(pickd.s.name); out.push({ ...q, skill: id, skillName: pickd.s.name, sig, subject });
   }
+  if (typeof addStretch === 'function') addStretch(k, subject, n, out, seen, old);   // a few challenge questions, a little above the child's year
   return out;
 }
 
@@ -114,7 +117,7 @@ let view = S.pin ? 'who' : 'welcome', kid = null, sess = null, pin = '', pinNext
 const go = v => { view = v; msg = ''; render(); };
 const BACK = { setup: () => (S.pin && pinNext ? 'parent' : 'welcome'), home: 'who', collection: 'home', lock: 'who', parent: 'who', edit: () => (S.kids.length ? 'parent' : 'who'), result: 'home', eleven: 'home', elevenResult: 'eleven' };
 function back() {   // true if the app handled it
-  if (['intro', 'q', 'roundEnd'].includes(view) && sess) { sess.stopAsk = !sess.stopAsk; render(); return true; }
+  if (['intro', 'q', 'roundEnd', 'fluency'].includes(view) && sess) { sess.stopAsk = !sess.stopAsk; render(); return true; }
   const t = BACK[view]; if (!t) return false;
   if (view === 'result' || view === 'elevenResult') sess = null;
   if (view === 'parent' || view === 'lock' || view === 'setup') { pin = ''; setupPin = ''; }
@@ -178,7 +181,8 @@ const SCREENS = {
         <div class="chart" aria-label="Question ${sess.i + 1} of ${sess.qs[sess.r].length}">${sess.qs[sess.r].map((_, i) => `<span class="slot ${marks[i] === true ? 'won' : marks[i] === false ? 'miss' : i === sess.i ? 'now' : ''}">${marks[i] === true ? '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>' : ''}</span>`).join('')}</div>
         ${canSpeak ? '<button class="say" data-act="say" aria-label="Read the question aloud"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4zM14 3.2v2.1a7 7 0 010 13.4v2.1a9 9 0 000-17.6z"/></svg></button>' : '<span></span>'}</header>
       <section class="question ${q.wide ? 'wide' : ''}">
-        ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}
+        ${q.visual ? `<div class="visual">${typeof glossify === 'function' ? glossify(q.visual, q.prompt + ' ' + (Array.isArray(q.options) ? q.options.join(' ') : '')) : q.visual}</div>` : ''}
+        ${q.review ? `<p class="review-tag">Practising again: ${esc(q.skillName || '')}</p>` : q.stretch ? '<p class="review-tag challenge-tag">Challenge ⭐ <small>a bit harder: a bonus star if you get it</small></p>' : ''}
         <h1 class="prompt">${esc(q.prompt)}</h1>
         ${q.listen && !a ? '<button class="btn primary hear" data-act="say"><svg viewBox="0 0 24 24" class="ico"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4z"/></svg>Hear the word</button><button class="link" data-act="nohear">Can\'t hear it? Pick from spellings instead</button>' : ''}
         ${answerArea(q, a)}
@@ -188,7 +192,7 @@ const SCREENS = {
   },
   roundEnd: () => { const s = sess.rounds[sess.r], [right, total] = sess.res[s]; return `<main class="center">${header('back', '', '<span></span>').replace('‹ Back', '✕ Stop')}
       <div class="round-intro ${s}"><span class="round-no">${SUBJ[s].name} done</span><h1>${right} out of ${total}</h1><div class="chart big">${sess.marks[sess.r].map(m => `<span class="slot ${m ? 'won' : 'miss'}">${m ? '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>' : ''}</span>`).join('')}</div></div>
-      <button class="btn primary big" data-act="next-round" autofocus>${sess.r + 1 < sess.rounds.length ? `On to ${SUBJ[sess.rounds[sess.r + 1]].name}` : 'See my score'}</button></main>${stopSheet()}`; },
+      ${typeof fluencyLine === 'function' ? fluencyLine() : ''}<button class="btn primary big" data-act="next-round" autofocus>${sess.r + 1 < sess.rounds.length ? `On to ${SUBJ[sess.rounds[sess.r + 1]].name}` : 'See my score'}</button></main>${stopSheet()}`; },
   eleven: () => {
     const papers = ELEVEN.filter(p => S.settings.eleven.papers[p]), choices = papers.length > 1 ? [...papers, 'mock'] : papers, pr = (kid.elevenPrefs = Object.assign({ paper: choices[0], n: 20, timed: false }, kid.elevenPrefs || {}));
     if (!choices.includes(pr.paper)) pr.paper = choices[0];
@@ -233,8 +237,8 @@ const SCREENS = {
   lock: () => `<main class="center narrow">${header('back', '')}<h1>Grown-ups only</h1><p class="lead">Type your PIN.</p>${pinPad()}<p class="err">${esc(msg)}</p>
       <details class="small muted forgot"><summary>Forgot the PIN?</summary><p>To start again, clear this site's data in your browser's settings. This deletes all progress.</p></details></main>`,
   parent: () => `<main class="wide-page">${header('back', 'Grown-ups')}
-      <nav class="tabs">${[['kids', 'Children'], ['rules', 'Rules'], ['history', 'History']].map(([t, l]) => `<button class="tab ${tab === t ? 'on' : ''}" data-act="tab" data-t="${t}">${l}</button>`).join('')}</nav>
-      ${tab === 'kids' ? kidsTab() : tab === 'rules' ? rulesTab() : historyTab()}</main>`,
+      <nav class="tabs">${[['kids', 'Children'], ['progress', 'Progress'], ['rules', 'Rules'], ['history', 'History']].map(([t, l]) => `<button class="tab ${tab === t ? 'on' : ''}" data-act="tab" data-t="${t}">${l}</button>`).join('')}</nav>
+      ${tab === 'kids' ? kidsTab() : tab === 'progress' ? progressTab() : tab === 'rules' ? rulesTab() : historyTab()}</main>`,
   edit: () => { const e = edit; return `<main class="center narrow">${header('back', e.id ? 'Edit child' : 'Add a child')}
       <label class="field">First name<input id="kname" maxlength="20" value="${esc(e.name || '')}" autocomplete="off" autofocus></label>
       <label class="field">School year<select id="kyear">${YEARS.map((y, i) => `<option value="${i}" ${e.year === i ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
@@ -368,6 +372,8 @@ function rulesTab() {
     <h3>11+ practice</h3>
     <div class="setting"><span>Show 11+ practice<small class="muted"> (for Years 4 to 6; it doesn't use up tries)</small></span><div class="seg"><button class="${st.eleven.on ? 'on' : ''}" data-act="e-on" data-v="1">On</button><button class="${!st.eleven.on ? 'on' : ''}" data-act="e-on" data-v="0">Off</button></div></div>
     <div class="setting"><span>Papers your area sets</span><div class="seg wrap">${ELEVEN.map(p => `<button class="${st.eleven.papers[p] ? 'on' : ''}" data-act="e-paper-toggle" data-p="${p}">${SUBJ[p].name}</button>`).join('')}</div></div>
+    ${seg('fluency', [[0, 'Off'], [5, '5'], [6, '6'], [8, '8'], [10, '10']], 'Timed fluency sprint after Maths (questions)')}
+    ${seg('stretch', [[true, 'On'], [false, 'Off']], 'Challenge questions (1 or 2 a round, a little above their year)')}
     ${seg('tries', [[1, '1'], [2, '2'], [3, '3'], [0, 'No limit']], 'Tries per day')}
     ${seg('read', [['auto', 'Up to Year 2'], ['always', 'Always'], ['off', 'Off']], 'Read questions aloud')}
     ${seg('sound', [[true, 'On'], [false, 'Off']], 'Sounds')}
@@ -422,7 +428,7 @@ function answer(given) {
   sess.answered = { given, ok, praise: pick(PRAISE) };
   sess.res[s][1]++; if (ok) sess.res[s][0]++;
   sess.marks[sess.r][sess.i] = ok;
-  const st = (kid.skills[q.skill] = kid.skills[q.skill] || { n: 0, r: 0, name: q.skillName }); st.n++; if (ok) st.r++; st.name = q.skillName;
+  const st = (kid.skills[q.skill] = kid.skills[q.skill] || { n: 0, r: 0, name: q.skillName }); st.n++; if (ok) st.r++; st.name = q.skillName; st.last = ((st.last || '') + (ok ? '1' : '0')).slice(-10); if (typeof reviewAfter === 'function') reviewAfter(kid, q, ok); if (q.stretch) { kid.challenge = kid.challenge || { n: 0, r: 0 }; kid.challenge.n++; if (ok) { kid.challenge.r++; sess.bonus = (sess.bonus || 0) + 1; } }
   kid.seen = kid.seen || []; if (q.sig) { kid.seen.push(q.sig); if (kid.seen.length > 2000) kid.seen.splice(0, kid.seen.length - 2000); }
   if (S.active) { S.active.res = sess.res; S.active.last = Date.now(); }
   if (sess.eleven) { sess.answers.push({ q, given, ok }); if (sess.eleven.timed) { save(); SND.click && SND.click(); next(); return; } }
@@ -436,6 +442,7 @@ function next() {
   sess.answered = null; sess.tray = []; sess.puz = null; sess.pick = null; sess.pick2 = null; msg = '';
   if (sess.i + 1 < sess.qs[sess.r].length) { sess.i++; render(); return; }
   if (sess.eleven) { finishEleven(); return; }
+  if (typeof fluencyStart === 'function' && fluencyStart()) return;   // timed fluency sprint after Maths
   SND.round(); go('roundEnd');
 }
 /* ---------- 11+ practice ---------- */
@@ -477,7 +484,7 @@ function finish() {
   const right = sess.rounds.reduce((a, s) => a + sess.res[s][0], 0), total = sess.rounds.reduce((a, s) => a + sess.res[s][1], 0), score = total ? Math.round((100 * right) / total) : 0, pass = score >= S.settings.pass;
   const entry = { at: sess.started, secs: Math.round((Date.now() - sess.started) / 1000), res: sess.res, score, pass };
   kid.history.unshift(entry); if (kid.history.length > 400) kid.history.length = 400;
-  const before = kid.stars; sess.earned = right + (pass ? 5 : 0) + (score === 100 ? 5 : 0); kid.stars += sess.earned;
+  const before = kid.stars; sess.earned = right + (pass ? 5 : 0) + (score === 100 ? 5 : 0) + (sess.bonus || 0); kid.stars += sess.earned;
   sess.newSticker = null;
   if (Math.floor(kid.stars / 20) > Math.floor(before / 20)) { const nxt = Array.from({ length: CREATURE_COUNT }, (_, i) => i).find(i => !kid.owned.includes(i)); if (nxt != null) { kid.owned.push(nxt); sess.newSticker = nxt; } }
   if (pass) { const t = today(); kid.streak = kid.streak && kid.streak.last === t ? kid.streak : { n: kid.streak && kid.streak.last === yesterday() ? kid.streak.n + 1 : 1, last: t }; }
