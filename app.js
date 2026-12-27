@@ -94,7 +94,7 @@ function makeRound(k, subject, n) {
     if (out.length && out[out.length - 1].skill === id && pool.length > 2) continue;
     let q = null;
     for (let t = 0; t < 14; t++) {   // try for one this child hasn't had recently
-      let c; try { c = pickd.s.gen(); } catch (e) { continue; }
+      let c; try { c = pickd.s.gen(); if (subject === 'maths' && typeof scenarioize === 'function') { c = scenarioize(c, k.year <= 1 ? 0.3 : 0.35); if (!c.story) c = scenarioizeBasics(c, 0.35); if (!c.story && typeof rephraseMaths === 'function') c = rephraseMaths(c, id, 0.6); } } catch (e) { continue; }
       q = c; if (!old.has(sigOf(c)) && !seen.has(sigOf(c))) break;
     }
     if (!q) continue;
@@ -313,7 +313,7 @@ function answerArea(q, a) {
   if (q.kind === 'tower') return towerHtml(q, a) + (msg && !a ? `<p class="err">${esc(msg)}</p>` : '');
   if (q.kind === 'slide') return slideHtml(q, a);
   const locked = a ? 'disabled' : '';
-  if (q.kind === 'choice') return `<div class="options n${q.options.length} ${q.html ? 'pics' : ''}">${q.options.map((o, i) => { const st = a ? (String(o) === String(q.answer) ? 'right' : String(o) === String(a.given) ? 'wrong' : 'dim') : ''; return `<button class="opt ${st}" data-act="choose" data-i="${i}" ${locked}><span class="key-hint" aria-hidden="true">${q.abc ? 'ABCDE'[i] : i + 1}</span>${q.html ? o : esc(o)}</button>`; }).join('')}</div>`;
+  if (q.kind === 'choice') return `<div class="options n${q.options.length} ${q.html ? 'pics' : ''}">${q.options.map((o, i) => { const st = a ? (String(o) === String(q.answer) ? 'right' : String(o) === String(a.given) ? 'wrong' : 'dim') : ''; return `<button class="opt ${st}" data-act="choose" data-i="${i}" ${locked}><span class="key-hint" aria-hidden="true">${q.labels ? q.labels[i] : q.abc ? 'ABCDE'[i] : i + 1}</span>${q.html ? o : esc(o)}</button>`; }).join('')}</div>`;
   if (q.kind === 'pair') {   // one word from each group (A, B, C and X, Y, Z)
     const pk = a ? a.given : sess.pick || [null, null];
     return `<div class="pairs">${q.groups.map((g, gi) => `<div class="pair-col">${g.map((w, i) => { const st = a ? (q.answer[gi] === i ? 'right' : pk[gi] === i ? 'wrong' : 'dim') : pk[gi] === i ? 'on' : ''; return `<button class="opt ${st}" data-act="pk" data-g="${gi}" data-i="${i}" ${locked}><span class="key-hint" aria-hidden="true">${(gi ? 'XYZ' : 'ABC')[i]}</span>${esc(w)}</button>`; }).join('')}</div>`).join('')}</div>${a ? '' : `<button class="btn primary" data-act="pk-check" ${pk[0] != null && pk[1] != null ? '' : 'disabled'}>Check</button>`}`;
@@ -436,7 +436,7 @@ const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math
 function startEleven() {
   const pr = kid.elevenPrefs, paper = pr.paper, qs0 = makeRound(kid, paper, pr.n);
   const paperOrder = shuffle(ELEVEN), typeOrder = {}; shuffle([...new Set(qs0.map(q => q.skill))]).forEach((id, i) => (typeOrder[id] = i));
-  const qs = qs0.slice().sort((x, y) => paperOrder.indexOf(x.subject) - paperOrder.indexOf(y.subject) || typeOrder[x.skill] - typeOrder[y.skill]);   // grouped in blocks, as in the real papers
+  const qs = qs0.slice().sort((x, y) => paperOrder.indexOf(x.subject) - paperOrder.indexOf(y.subject) || typeOrder[x.skill] - typeOrder[y.skill] || (x.level || 2) - (y.level || 2));   // grouped in blocks, easier to harder, as in the real papers
   if (!qs.length) return;
   const secs = qs.reduce((a, q) => a + (PACE[q.subject] || 60), 0);
   sess = { eleven: { paper, timed: pr.timed, deadline: Date.now() + secs * 1000 }, rounds: [paper], r: 0, i: 0, qs: [qs], res: { [paper]: [0, 0] }, marks: [[]], started: Date.now(), answers: [] };
@@ -577,6 +577,7 @@ document.addEventListener('keydown', e => {
     if (q.kind === 'tower' && !sess.answered && /^[1-3]$/.test(e.key)) { e.preventDefault(); towerTap(+e.key - 1); return; }
     if (!sess.answered && q.kind === 'choice' && /^[1-5]$/.test(e.key) && +e.key <= q.options.length && e.target.tagName !== 'INPUT') { e.preventDefault(); answer(q.options[+e.key - 1]); return; }
     if (!sess.answered && q.kind === 'choice' && q.abc && /^[a-e]$/i.test(e.key) && 'abcde'.indexOf(e.key.toLowerCase()) < q.options.length) { e.preventDefault(); answer(q.options['abcde'.indexOf(e.key.toLowerCase())]); return; }
+    if (!sess.answered && q.kind === 'choice' && q.labels && q.labels.map(x => x.toLowerCase()).includes(e.key.toLowerCase())) { e.preventDefault(); answer(q.options[q.labels.map(x => x.toLowerCase()).indexOf(e.key.toLowerCase())]); return; }
     if (!sess.answered && q.kind === 'pair' && /^[abcxyz]$/i.test(e.key)) { e.preventDefault(); const k = e.key.toLowerCase(), p = sess.pick || (sess.pick = [null, null]); if ('abc'.includes(k)) p[0] = 'abc'.indexOf(k); else p[1] = 'xyz'.indexOf(k); render(); return; }
     if (!sess.answered && q.kind === 'two' && /^[a-e]$/i.test(e.key)) { e.preventDefault(); const i = 'abcde'.indexOf(e.key.toLowerCase()), s2 = sess.pick2 || (sess.pick2 = []), k = s2.indexOf(i); if (k >= 0) s2.splice(k, 1); else { if (s2.length === 2) s2.shift(); s2.push(i); } render(); return; }
     if (!sess.answered && e.key === 'Enter' && q.kind === 'pair' && sess.pick && sess.pick[0] != null && sess.pick[1] != null) { e.preventDefault(); answer(sess.pick.slice()); return; }

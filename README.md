@@ -44,8 +44,16 @@ which most grammar-school areas use. Grown-ups choose which papers their area se
   real 10-minute sections): find the figure most like the first two or three, odd one out, complete the series (the
   gap can be anywhere), complete the pair, complete the grid (2 by 2 and 3 by 3), and crack the code, plus some
   reflections and rotations. Questions of one type come together in a block, as in the real paper.
-- **11+ maths** and **11+ English**: Year 5 and 6 work plus algebra, angles, factors and primes, the nth term,
-  probability, 11+ vocabulary and choosing the best word.
+- **11+ English**, in GL's formats: comprehension (original passages with retrieval, inference, vocabulary-in-context
+  and figurative-language questions, asked in a block about one passage), find the spelling mistake and find the
+  punctuation mistake (groups A to D, or N for no mistake; realistic misspellings, none of them a real word),
+  sentence completion (tense, pronouns, comparatives, fewer/less, prepositions, conjunctions) and word meanings.
+- **11+ maths**, in GL's format: every question has five options (A to E), with wrong answers built from common
+  slips. Year 5 and 6 work plus 11+ topics: algebra, compound shapes, angles in polygons, order of operations,
+  adding fractions, rounding, Roman numerals, volume, percentage change, factors and primes, the nth term and probability.
+- **Difficulty**: questions come in three levels (warm-up, exam standard and hard), mixed like a real paper, and each
+  block of one type goes from easier to harder, as GL's sections do. The hard end includes two-rule non-verbal
+  puzzles, harder vocabulary, interleaved series and age puzzles.
 - Choose 10, 20 or 40 questions, and **Practice** (answer and explanation after each question) or **Timed** (exam pace:
   45 seconds per reasoning question and 60 per maths or English question, with a review of mistakes at the end).
 - On phones, a **123 Number pad** button gives an on-screen pad with a minus sign, so the phone's own keyboard
@@ -60,3 +68,36 @@ hidden-word puzzles were checked against the full ENABLE word list (public domai
 - Spelling lists: the statutory word lists from the National Curriculum in England (Crown copyright, Open Government Licence).
 - Wrong spellings were checked against the MIT-licensed [word-list](https://github.com/sindresorhus/word-list) dictionary, so none is a real word.
 - Stories, questions and creatures were written for Gold Star.
+
+## Variety
+
+Maths questions that are bare calculations are often told as one of 50+ different real situations instead (separate
+sets for adding, taking away, multiplying, dividing, fractions of amounts and percentages, each matched to the size of
+the numbers), keeping the same numbers and answer. 11+ number series use over 100 different rules, number
+relationships about 50 formulas, and non-verbal puzzles combine 15 features, 13 kinds of change and many progressions.
+
+## Everyday rounds and the 11+ section are separate
+
+The everyday rounds (Maths, English, Life skills, Word problems, Puzzles) practise each year group's fundamentals; most
+maths questions are plain calculations, with about 1 in 6 told in a real setting. The 11+ section has its own questions
+and is harder: 11+ maths has 36 topics of its own (none borrowed from the everyday rounds), each question drawn as an
+11+ warm-up (about 25%), exam standard (35%) or hard multi-step question (40%), with wrong answers built from real slips.
+
+## More everyday question types
+
+The everyday rounds now cover more of each year's curriculum (97 maths, 72 English, 48 life-skills and 54 puzzle types),
+including coordinates, shape properties, symmetry, scales, tally charts and pictograms, bar charts, remainders, angles,
+circles and sequences in maths; syllables, end punctuation, commas in lists, conjunctions, prepositions, the present
+perfect, pronouns, determiners, parenthesis, silent letters, the subjunctive, hyphens and figurative language in English;
+seasons, calendars, thermometers, compass points, recipes, timetables, unit prices, exchange rates, bank balances and
+phone plans in life skills; and number pyramids, balance puzzles, magic squares, target numbers and logic in puzzles.
+
+The 11+ section also gained GL's "complete the third pair" (verbal), nets of cubes (non-verbal, each shape tested by
+rolling a cube across it) and averages and data, coordinates and 3D shapes (maths).
+
+## Variety in everyday English and life skills
+
+Life-skills money and time questions now come in many real situations (different shops and items, events, journeys,
+timetable stops and transport, savings and pocket-money stories), with the maths unchanged. Everyday English types are
+built from parts (names, objects, places, verbs) or drawn from much bigger banks, and every year group has more reading
+passages (english_banks.js).

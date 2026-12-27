@@ -1,3 +1,14 @@
+// Real situations for everyday money and time questions (the maths is unchanged).
+const LP = () => pick([['Sam', 'he'], ['Mia', 'she'], ['Leo', 'he'], ['Ava', 'she'], ['Tom', 'he'], ['Zara', 'she'], ['Ben', 'he'], ['Isla', 'she'], ['Kofi', 'he'], ['Ruby', 'she'], ['Arjun', 'he'], ['Grace', 'she'], ['Noah', 'he'], ['Lily', 'she'], ['Yusuf', 'he'], ['Esme', 'she'], ['Finn', 'he'], ['Hana', 'she'], ['Theo', 'he'], ['Priya', 'she']]);
+const AN = x => (/^[aeiou]/i.test(x) ? 'an ' : 'a ') + x, CAP = x => x[0].toUpperCase() + x.slice(1);
+const SHOP5 = [['the newsagent', 'a comic and a drink'], ['the bakery', 'a sandwich'], ['the toy shop', 'a toy car'], ['the stationer', 'a notebook and pens'], ['the cinema kiosk', 'a box of popcorn'], ['the museum shop', 'a fridge magnet'], ['the farm shop', 'a box of eggs'], ['the café', 'a hot chocolate and a muffin'], ['the craft shop', 'a tube of glitter glue'], ['the market', 'a bag of apples'], ['the pet shop', 'a dog chew'], ['the garden centre', 'a packet of seeds'], ['the sports shop', 'a pair of socks'], ['the charity shop', 'a jigsaw'], ['the bookshop', 'a second-hand book'], ['the chemist', 'a toothbrush'], ['the post office', 'some stamps'], ['the sweet shop', 'a bag of sweets'], ['the zoo shop', 'a postcard set'], ['the swimming pool', 'a pair of goggles']];
+const JOURNEY = ['A train', 'A coach', 'A ferry', 'A flight', 'A bus', 'A tram', 'A river boat', 'A steam train', 'A minibus', 'A school trip coach'];
+const STOPS = ['Station', 'Park', 'Library', 'High Street', 'Hospital', 'Museum', 'Beach', 'School', 'Market', 'Zoo', 'Castle', 'Harbour', 'Leisure Centre', 'Town Hall', 'Garden Centre', 'Football Ground'];
+const LONGTHINGS = ['A train journey', 'A coach trip', 'A football tournament', 'A school sports day', 'A film marathon', 'A hike', 'A baking session', 'A flight', 'A car journey', 'A music festival day', 'A theme park visit', 'A swimming gala', 'A wedding', 'A chess tournament', 'A craft workshop'];
+const EV24 = ['A train leaves', 'A football match kicks off', 'A film starts', 'A flight departs', 'A party starts', 'A concert begins', 'A ferry sails', 'A TV programme starts', 'A shop opens', 'A swimming lesson starts', 'A bus leaves', 'A museum tour begins'];
+const PRODUCTS = ['cereal', 'rice', 'pasta', 'flour', 'dog food', 'coffee', 'washing powder', 'porridge oats', 'bird seed', 'sugar', 'cat litter', 'nuts'];
+const FUTURE = ['your birthday', 'the school trip', 'the summer fair', 'a sleepover', 'the cup final', 'a dentist appointment', 'the holiday', 'the school play', 'Grandma’s visit', 'sports day', 'a swimming gala', 'the bake sale'];
+const SMALLBUY = ['a lolly', 'a bouncy ball', 'a pencil', 'a sticker', 'a rubber', 'a balloon', 'a badge', 'a banana', 'a bookmark', 'a whistle', 'a hair clip', 'a toffee', 'an apple', 'a keyring', 'a postcard', 'a glow stick', 'a yo-yo', 'a bag of crisps', 'a chocolate coin', 'a paper hat', 'a marble', 'a pencil topper', 'a juice carton', 'a party bag', 'a seed packet'];
 // Gold Star: Life skills (money and time), Reception to Year 6.
 /* ---------- money ---------- */
 const COINS = [1, 2, 5, 10, 20, 50, 100, 200];
@@ -48,12 +59,12 @@ skill('life', 2, 'pay', 'Paying the exact amount', () => {
 }, 1.5);
 function makeAmount(t) { const out = []; for (const c of [50, 20, 10, 5, 2, 1]) while (t >= c) { out.push(c); t -= c; } return out; }
 skill('life', 2, 'change', 'Change from 50p and £1', () => {
-  const pay = pick([50, 100]), cost = 5 * ri(1, pay / 5 - 1), item = pick(['a lolly', 'a bouncy ball', 'a pencil', 'a sticker', 'a rubber']);
+  const pay = pick([50, 100]), cost = 5 * ri(1, pay / 5 - 1), item = pick(SMALLBUY);
   return { prompt: `${item[0].toUpperCase() + item.slice(1)} costs ${money(cost)}. You pay with ${money(pay)}. How much change do you get?`, kind: 'number', unit: 'p', answer: pay - cost, explain: `Count up from ${money(cost)} to ${money(pay)}: ${money(pay - cost)} change.` };
 }, 1.2);
 skill('life', 3, 'pounds', 'Pounds and pence', () => {
   const p = ri(105, 999), right = pounds(p), wrongs = [`£${p}`, `£${(p / 10).toFixed(2)}`, `£${(p / 1000).toFixed(3)}`, pounds(p + 10)];
-  return { prompt: `Write ${p}p in pounds.`, kind: 'choice', options: options(right, wrongs), answer: right, explain: `100p = £1, so ${p}p = ${right}.` };
+  return { prompt: pick([`Write ${p}p in pounds.`, `A piggy bank holds ${p}p. How is that written in pounds?`, `${LP()[0]} has saved ${p}p. Which shows this amount in pounds?`, `A price label should say ${p}p. Which is the same amount in pounds?`, `A charity jar contains ${p}p. Write it in pounds.`, `The bill at the café comes to ${p}p. How is that written in pounds?`]), kind: 'choice', options: options(right, wrongs), answer: right, explain: `100p = £1, so ${p}p = ${right}.` };
 }, 1.2);
 skill('life', 3, 'addprice', 'Adding prices', () => {
   const [[a, pa], [b, pb]] = shuffle(SHOP).slice(0, 2);
@@ -61,7 +72,7 @@ skill('life', 3, 'addprice', 'Adding prices', () => {
 }, 1.2);
 skill('life', 3, 'change5', 'Change from £5', () => {
   const cost = 5 * ri(30, 95);
-  return { prompt: `You spend ${pounds(cost)} and pay with a £5 note. How much change?`, visual: purse([500]), kind: 'number', unit: '£', answer: round((500 - cost) / 100, 2), explain: `£5.00 − ${pounds(cost)} = ${pounds(500 - cost)}. Count up from ${pounds(cost)} to £5.` };
+  return { prompt: (() => { const [n, pr] = LP(), [shop, item] = pick(SHOP5); return pick([`${n} buys ${item} at ${shop} for ${pounds(cost)} and pays with a £5 note. How much change does ${pr} get?`, `At ${shop}, ${item} costs ${pounds(cost)}. You pay with a £5 note. How much change do you get?`, `${n} has a £5 note and spends ${pounds(cost)} on ${item}. How much change is left?`]); })(), visual: purse([500]), kind: 'number', unit: '£', answer: round((500 - cost) / 100, 2), explain: `£5.00 − ${pounds(cost)} = ${pounds(500 - cost)}. Count up from ${pounds(cost)} to £5.` };
 }, 1.2);
 skill('life', 4, 'list', 'Shopping lists', () => {
   const items = shuffle(SHOP).slice(0, 3), t = sum(items.map(x => x[1]));
@@ -73,34 +84,34 @@ skill('life', 4, 'afford', 'Can you afford it?', () => {
 }, 1.2);
 skill('life', 4, 'value', 'Best value', () => {
   const unitA = ri(15, 40), nA = pick([2, 3, 4]), nB = pick([5, 6, 10]); let unitB = unitA + pick([-6, -4, -3, 3, 4, 6]); if (unitB < 5) unitB = unitA + 5;
-  const A = `${nA} pens for ${money(unitA * nA)}`, B = `${nB} pens for ${money(unitB * nB)}`;
+  const many = pick(PRICED)[1], A = `${nA} ${many} for ${money(unitA * nA)}`, B = `${nB} ${many} for ${money(unitB * nB)}`;
   return { prompt: 'Which is better value?', kind: 'choice', options: shuffle([A, B]), answer: unitA < unitB ? A : B, explain: `Work out one pen: ${money(unitA)} in the first deal, ${money(unitB)} in the second. Cheaper each is better value.` };
 }, 1.2);
 skill('life', 5, 'discount', 'Sales and discounts', () => {
   const p = pick([10, 20, 25, 50]), price = pick([20, 40, 60, 80, 120, 200]) * 100, off = (price * p) / 100;
-  return { prompt: `A ${money(price)} game is ${p === 50 ? 'half price' : `${p}% off`} in a sale. What does it cost now?`, kind: 'number', unit: '£', answer: round((price - off) / 100, 2), explain: `${p}% of ${money(price)} is ${pounds(off)}. ${pounds(price)} − ${pounds(off)} = ${pounds(price - off)}.` };
+  return { prompt: `${AN(money(price)).replace(/^an? /, 'A ')} ${pick(SALE_ITEMS)} is ${p === 50 ? 'half price' : `${p}% off`} in a sale. What does it cost now?`, kind: 'number', unit: '£', answer: round((price - off) / 100, 2), explain: `${p}% of ${money(price)} is ${pounds(off)}. ${pounds(price)} − ${pounds(off)} = ${pounds(price - off)}.` };
 }, 1.2);
 skill('life', 5, 'save', 'Saving up', () => {
-  const per = pick([2, 3, 4, 5, 6]), weeks = ri(4, 12), goal = per * weeks, thing = pick(['a scooter', 'a game', 'a football kit', 'a Lego set', 'a book bundle']);
+  const per = pick([2, 3, 4, 5, 6]), weeks = ri(4, 12), goal = per * weeks, thing = AN(pick(SALE_ITEMS));
   return { prompt: `You save £${per} a week for ${thing} that costs £${goal}. How many weeks will it take?`, kind: 'number', unit: 'weeks', answer: weeks, explain: `£${goal} ÷ £${per} = ${weeks} weeks.` };
 }, 1.2);
 skill('life', 5, 'unit', 'Comparing prices', () => {
   const a = pick([100, 150, 200, 250]), small = 500, big = 1000, bigPrice = Math.random() < 0.5 ? a * 2 - pick([10, 20, 30]) : a * 2 + pick([10, 20, 30]);
   const A = `${small} g for ${pounds(a)}`, B = `1 kg for ${pounds(bigPrice)}`, better = bigPrice < a * 2 ? B : A;
-  return { prompt: 'Which box of cereal is better value?', kind: 'choice', options: shuffle([A, B]), answer: better, explain: `1 kg is 2 × 500 g. Two small boxes would cost ${pounds(a * 2)}, against ${pounds(bigPrice)} for the big one.` };
+  return { prompt: `Which ${pick(['box', 'bag', 'pack'])} of ${pick(PRODUCTS)} is better value?`, kind: 'choice', options: shuffle([A, B]), answer: better, explain: `1 kg is 2 × 500 g. Two small boxes would cost ${pounds(a * 2)}, against ${pounds(bigPrice)} for the big one.` };
 }, 1.2);
 skill('life', 6, 'percent', 'Percentage discounts', () => {
   const p = pick([15, 30, 35, 40, 5]), price = pick([20, 40, 60, 80, 120]) * 100, off = (price * p) / 100;
-  return { prompt: `Trainers cost ${money(price)}. They are ${p}% off. What is the sale price?`, kind: 'number', unit: '£', answer: round((price - off) / 100, 2), explain: `10% of ${money(price)} is ${pounds(price / 10)}, so ${p}% is ${pounds(off)}. ${pounds(price)} − ${pounds(off)} = ${pounds(price - off)}.` };
+  return { prompt: (() => { const it = pick(SALE_ITEMS); return `${CAP(AN(it))} costs ${money(price)}. It is ${p}% off. What is the sale price?`; })(), kind: 'number', unit: '£', answer: round((price - off) / 100, 2), explain: `10% of ${money(price)} is ${pounds(price / 10)}, so ${p}% is ${pounds(off)}. ${pounds(price)} − ${pounds(off)} = ${pounds(price - off)}.` };
 }, 1.2);
 skill('life', 6, 'interest', 'Savings and interest', () => {
   const amt = pick([100, 200, 300, 400, 500]), r = pick([2, 3, 4, 5, 10]);
-  return { prompt: `You put £${amt} in a savings account that pays ${r}% interest a year. How much interest do you earn in one year?`, kind: 'number', unit: '£', answer: (amt * r) / 100, explain: `${r}% of £${amt} = £${amt} ÷ 100 × ${r} = £${(amt * r) / 100}.` };
+  return { prompt: pick([`You put £${amt} in a savings account that pays ${r}% interest a year. How much interest do you earn in one year?`, `${LP()[0]} saves birthday money of £${amt} in a bank account paying ${r}% a year. How much interest is added after one year?`, `A children’s savings account pays ${r}% interest a year. How much interest does £${amt} earn in a year?`, `Grandad puts £${amt} into a savings account for you at ${r}% a year. How much interest does it earn in the first year?`, `A school saves £${amt} for a trip in an account that pays ${r}% a year. How much interest does it earn in one year?`]), kind: 'number', unit: '£', answer: (amt * r) / 100, explain: `${r}% of £${amt} = £${amt} ÷ 100 × ${r} = £${(amt * r) / 100}.` };
 }, 1.2);
 skill('life', 6, 'budget', 'Budgeting', () => {
   const total = pick([8, 12, 16, 20, 24]), [f, word] = pick([[4, 'a quarter'], [2, 'half'], [8, 'an eighth']]);
   if (total % f) return CURRICULUM.life[6][2].gen();
-  return { prompt: `You get £${total} pocket money and save ${word} of it. How much do you save?`, kind: 'number', unit: '£', answer: total / f, explain: `${word[0].toUpperCase() + word.slice(1)} of £${total} = £${total} ÷ ${f} = £${total / f}.` };
+  return { prompt: pick([`You get £${total} pocket money and save ${word} of it. How much do you save?`, `${LP()[0]} earns £${total} washing cars and saves ${word} of it. How much is saved?`, `You are given £${total} for your birthday and put ${word} of it in your money box. How much goes in?`, `A team wins £${total} in a quiz and saves ${word} of it for next time. How much do they save?`, `${LP()[0]} sells old toys for £${total} and saves ${word} of the money. How much is saved?`]), kind: 'number', unit: '£', answer: total / f, explain: `${word[0].toUpperCase() + word.slice(1)} of £${total} = £${total} ÷ ${f} = £${total / f}.` };
 }, 1.2);
 skill('life', 6, 'needs', 'Needs and wants', () => {
   const needs = ['Food', 'A warm coat', 'Somewhere to live', 'Clean water', 'School shoes that fit'], wants = ['A games console', 'Sweets', 'A new toy', 'Football stickers', 'A second bike', 'Designer trainers'];
@@ -158,32 +169,32 @@ skill('life', 3, 'digital', 'Analogue to digital', () => {
 }, 0.8);
 skill('life', 3, 'duration', 'How long?', () => {
   const h = ri(1, 9), m = 5 * ri(0, 11), len = 5 * ri(4, 20), end = h * 60 + m + len;
-  return { prompt: `A film starts at ${digital(h, m)} and ends at ${digital(Math.floor(end / 60), end % 60)}. How many minutes long is it?`, kind: 'number', unit: 'minutes', answer: len, explain: `Count on from ${digital(h, m)} to ${digital(Math.floor(end / 60), end % 60)}: ${len} minutes.` };
+  return { prompt: `${pick(EVENTS)} starts at ${digital(h, m)} and ends at ${digital(Math.floor(end / 60), end % 60)}. How many minutes long is it?`, kind: 'number', unit: 'minutes', answer: len, explain: `Count on from ${digital(h, m)} to ${digital(Math.floor(end / 60), end % 60)}: ${len} minutes.` };
 }, 0.8);
 skill('life', 4, 'h24', '24-hour clock', () => {
   const h = ri(1, 11), m = 5 * ri(0, 11), pm = Math.random() < 0.6, right = h24(pm ? h + 12 : h, m);
-  return { prompt: `What is ${digital(h, m)} ${pm ? 'pm' : 'am'} in 24-hour time?`, kind: 'choice', options: options(right, [h24(pm ? h : h + 12, m), h24(h + 10, m), `${h}:${String(m).padStart(2, '0')}`]), answer: right, explain: pm ? `For pm times add 12 to the hour: ${h} + 12 = ${h + 12}, so ${right}.` : `Morning times keep their hour${h < 10 ? ', with a 0 in front' : ''}: ${right}.` };
+  return { prompt: Math.random() < 0.3 ? `What is ${digital(h, m)} ${pm ? 'pm' : 'am'} in 24-hour time?` : `${pick(EV24)} at ${digital(h, m)} ${pm ? 'pm' : 'am'}. What is that in 24-hour time?`, kind: 'choice', options: options(right, [h24(pm ? h : h + 12, m), h24(h + 10, m), `${h}:${String(m).padStart(2, '0')}`]), answer: right, explain: pm ? `For pm times add 12 to the hour: ${h} + 12 = ${h + 12}, so ${right}.` : `Morning times keep their hour${h < 10 ? ', with a 0 in front' : ''}: ${right}.` };
 }, 0.8);
 skill('life', 4, 'tomins', 'Hours and minutes', () => {
   const h = ri(1, 4), m = 5 * ri(1, 11);
-  return { prompt: `How many minutes are in ${h} hour${h > 1 ? 's' : ''} and ${m} minutes?`, kind: 'number', unit: 'minutes', answer: h * 60 + m, explain: `${h} × 60 = ${h * 60} minutes, plus ${m}: ${h * 60 + m} minutes.` };
+  return { prompt: Math.random() < 0.3 ? `How many minutes are in ${h} hour${h > 1 ? 's' : ''} and ${m} minutes?` : `${pick(LONGTHINGS)} lasts ${h} hour${h > 1 ? 's' : ''} and ${m} minutes. How many minutes is that altogether?`, kind: 'number', unit: 'minutes', answer: h * 60 + m, explain: `${h} × 60 = ${h * 60} minutes, plus ${m}: ${h * 60 + m} minutes.` };
 }, 0.8);
 skill('life', 5, 'timetable', 'Reading a timetable', () => {
   const start = 9 * 60 + 5 * ri(0, 6), gap = pick([20, 25, 30]), legs = [0, pick([10, 15]), pick([25, 30, 35])];
   const buses = [0, 1, 2].map(i => legs.map(l => start + i * gap + l)), hm = t => h24(Math.floor(t / 60), t % 60);
-  const need = buses[1][2] + ri(0, gap - 5), best = buses.filter(b => b[2] <= need).pop();
-  const table = `<table class="tt"><tr><th>Station</th>${buses.map(b => `<td>${hm(b[0])}</td>`).join('')}</tr><tr><th>Library</th>${buses.map(b => `<td>${hm(b[1])}</td>`).join('')}</tr><tr><th>Park</th>${buses.map(b => `<td>${hm(b[2])}</td>`).join('')}</tr></table>`;
-  return { prompt: `You must be at the Park by ${hm(need)}. Which bus is the latest you can catch from the Station?`, visual: table, kind: 'choice', options: buses.map(b => hm(b[0])), answer: hm(best[0]), explain: `The ${hm(best[0])} bus reaches the Park at ${hm(best[2])}, in time for ${hm(need)}. The next one arrives too late.` };
+  const need = buses[1][2] + ri(0, gap - 5), best = buses.filter(b => b[2] <= need).pop(), [A, B, Z] = shuffle([...STOPS]).slice(0, 3), mode = pick(['bus', 'tram', 'train', 'coach']);
+  const table = `<table class="tt"><tr><th>${A}</th>${buses.map(b => `<td>${hm(b[0])}</td>`).join('')}</tr><tr><th>${B}</th>${buses.map(b => `<td>${hm(b[1])}</td>`).join('')}</tr><tr><th>${Z}</th>${buses.map(b => `<td>${hm(b[2])}</td>`).join('')}</tr></table>`;
+  return { prompt: pick([`You must be at the ${Z} by ${hm(need)}. Which ${mode} is the latest you can catch from the ${A}?`, `${LP()[0]} needs to reach the ${Z} by ${hm(need)}. What is the latest ${mode} from the ${A} that gets there in time?`, `A meeting at the ${Z} starts at ${hm(need)}. Which is the last ${mode} from the ${A} that arrives in time?`]), visual: table, kind: 'choice', options: buses.map(b => hm(b[0])), answer: hm(best[0]), explain: `The ${hm(best[0])} ${mode} reaches the ${Z} at ${hm(best[2])}, in time for ${hm(need)}. The next one arrives too late.` };
 }, 0.8);
 skill('life', 5, 'tohours', 'Minutes into hours', () => {
   const t = 5 * ri(14, 60);
-  return { prompt: `How long is ${t} minutes in hours and minutes?`, kind: 'choice', options: options(`${Math.floor(t / 60)} h ${t % 60} min`, [`${Math.floor(t / 60) + 1} h ${t % 60} min`, `${Math.floor(t / 100)} h ${t % 100} min`, `${Math.floor(t / 60)} h ${(t % 60) + 10} min`]), answer: `${Math.floor(t / 60)} h ${t % 60} min`, explain: `There are 60 minutes in an hour: ${t} = ${Math.floor(t / 60)} × 60 + ${t % 60}.` };
+  return { prompt: Math.random() < 0.3 ? `How long is ${t} minutes in hours and minutes?` : `${pick(LONGTHINGS)} lasts ${t} minutes. How long is that in hours and minutes?`, kind: 'choice', options: options(`${Math.floor(t / 60)} h ${t % 60} min`, [`${Math.floor(t / 60) + 1} h ${t % 60} min`, `${Math.floor(t / 100)} h ${t % 100} min`, `${Math.floor(t / 60)} h ${(t % 60) + 10} min`]), answer: `${Math.floor(t / 60)} h ${t % 60} min`, explain: `There are 60 minutes in an hour: ${t} = ${Math.floor(t / 60)} × 60 + ${t % 60}.` };
 }, 0.8);
 skill('life', 6, 'arrive', 'Journey times', () => {
   const dep = 6 * 60 + 5 * ri(0, 150), len = 5 * ri(9, 40), arr = dep + len, hm = t => h24(Math.floor(t / 60) % 24, t % 60);
-  return { prompt: `A train leaves at ${hm(dep)}. The journey takes ${Math.floor(len / 60)} h ${len % 60} min. When does it arrive?`, kind: 'choice', options: options(hm(arr), [hm(arr + 60), hm(arr - 10), hm(dep + Math.floor(len / 60) * 60 + (len % 60) + 40)]), answer: hm(arr), explain: `${hm(dep)} + ${Math.floor(len / 60)} h = ${hm(dep + Math.floor(len / 60) * 60)}, then + ${len % 60} min = ${hm(arr)}.` };
+  return { prompt: `${pick(JOURNEY)} leaves at ${hm(dep)}. The journey takes ${Math.floor(len / 60)} h ${len % 60} min. When does it arrive?`, kind: 'choice', options: options(hm(arr), [hm(arr + 60), hm(arr - 10), hm(dep + Math.floor(len / 60) * 60 + (len % 60) + 40)]), answer: hm(arr), explain: `${hm(dep)} + ${Math.floor(len / 60)} h = ${hm(dep + Math.floor(len / 60) * 60)}, then + ${len % 60} min = ${hm(arr)}.` };
 }, 0.8);
 skill('life', 6, 'daysahead', 'Days ahead', () => {
   const i = ri(0, 6), k = ri(8, 30), a = DAYS[(i + k) % 7];
-  return { prompt: `Today is ${DAYS[i]}. What day of the week will it be in ${k} days?`, kind: 'choice', options: options(a, shuffle(DAYS.filter(d => d !== a))), answer: a, explain: `Every 7 days it is ${DAYS[i]} again. ${k} days is ${Math.floor(k / 7)} week${Math.floor(k / 7) > 1 ? 's' : ''} and ${k % 7} day${k % 7 === 1 ? '' : 's'}, so it will be ${a}.` };
+  return { prompt: Math.random() < 0.3 ? `Today is ${DAYS[i]}. What day of the week will it be in ${k} days?` : `Today is ${DAYS[i]}. ${CAP(pick(FUTURE))} is in ${k} days. On what day of the week is it?`, kind: 'choice', options: options(a, shuffle(DAYS.filter(d => d !== a))), answer: a, explain: `Every 7 days it is ${DAYS[i]} again. ${k} days is ${Math.floor(k / 7)} week${Math.floor(k / 7) > 1 ? 's' : ''} and ${k % 7} day${k % 7 === 1 ? '' : 's'}, so it will be ${a}.` };
 }, 0.8);
