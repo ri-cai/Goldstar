@@ -108,3 +108,18 @@ Each round (for example 15 maths questions), each 11+ run-through and the mixed 
 before any type comes back, and never the same type twice in a row (this year's and last year's "Spelling" count as one
 type). Typing answers: one dot is a decimal point and two dots make a fraction line (2..3 = 2/3); fractions and decimals
 of the same value are marked equally.
+
+## Researched additions
+
+Following the spatial sections of GL, CEM and ISEB papers, non-verbal reasoning has fold-and-punch questions (the folded
+paper is drawn as the shaded part left after folding). Verbal reasoning adds scrambled words and reshuffled sentences
+(CEM and other entrance tests). The everyday rounds add KS2 grammar-test types (subordinate clauses, the progressive
+tense, commas that change meaning) and KS2 maths reasoning types (missing digits, estimating).
+
+## 11+ question types (102)
+
+Verbal reasoning 27, non-verbal reasoning 13, maths 47 and English 15. Types were chosen from published 11+ topic
+lists, sample papers and practice-book contents (GL, CEM, ISEB, CAT4 styles): for example Venn and Carroll diagrams,
+two-way tables, function machines, magic squares, line graphs, arrangements, roots, nets, verbal classification,
+number analogies, definitions, alphabet positions, grid rotation, symmetry completion, spelling, proverbs, prefixes and
+tenses. All questions are original and generated, not copied from published papers.
