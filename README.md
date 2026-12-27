@@ -101,3 +101,10 @@ Life-skills money and time questions now come in many real situations (different
 timetable stops and transport, savings and pocket-money stories), with the maths unchanged. Everyday English types are
 built from parts (names, objects, places, verbs) or drawn from much bigger banks, and every year group has more reading
 passages (english_banks.js).
+
+## Sets without repeated question types
+
+Each round (for example 15 maths questions), each 11+ run-through and the mixed mock uses every question type once
+before any type comes back, and never the same type twice in a row (this year's and last year's "Spelling" count as one
+type). Typing answers: one dot is a decimal point and two dots make a fraction line (2..3 = 2/3); fractions and decimals
+of the same value are marked equally.

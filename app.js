@@ -86,12 +86,14 @@ function makeRound(k, subject, n) {
     return order.slice(0, n).map(s => ({ ...parts[s].shift(), subject: s }));
   }
   const pool = skillsFor(k, subject), out = [], used = {}, seen = new Set(), old = new Set(k.seen || []);
+  let thisPass = new Set();   // no question type comes up twice in a set; types only repeat once every type has been used, and never back to back
   for (let guard = 0; out.length < n && guard < n * 40; guard++) {
-    let r = Math.random() * pool.reduce((a, x) => a + x.w, 0), pickd = pool[0];
-    for (const x of pool) { r -= x.w; if (r <= 0) { pickd = x; break; } }
+    const last = out.length ? out[out.length - 1].skillName : null;   // a type is its name, so this year's and last year's "Spelling" count as the same
+    let avail = pool.filter(x => !thisPass.has(x.s.name) && x.s.name !== last);
+    if (!avail.length) { thisPass = new Set(); avail = pool.filter(x => x.s.name !== last); if (!avail.length) avail = pool; }
+    let r = Math.random() * avail.reduce((a, x) => a + x.w, 0), pickd = avail[0];
+    for (const x of avail) { r -= x.w; if (r <= 0) { pickd = x; break; } }
     const id = pickd.s.id;
-    if ((used[id] || 0) >= Math.max(2, Math.ceil(n / 4))) continue;
-    if (out.length && out[out.length - 1].skill === id && pool.length > 2) continue;
     let q = null;
     for (let t = 0; t < 14; t++) {   // try for one this child hasn't had recently
       let c; try { c = pickd.s.gen(); if (subject === 'maths' && typeof scenarioize === 'function') { c = scenarioize(c, k.year <= 1 ? 0.3 : 0.35); if (!c.story) c = scenarioizeBasics(c, 0.35); if (!c.story && typeof rephraseMaths === 'function') c = rephraseMaths(c, id, 0.6); } } catch (e) { continue; }
@@ -102,7 +104,7 @@ function makeRound(k, subject, n) {
     if (seen.has(sig)) continue;
     // Spelling: sometimes listen and type, when the device can speak
     if (q.word && canSpeak && voice && k.year >= 1 && Math.random() < 0.4) q = { ...q, kind: 'text', prompt: 'Listen, then type the word.', say: `${q.word}.`, choiceOptions: q.options, options: null, listen: true };
-    seen.add(sig); used[id] = (used[id] || 0) + 1; out.push({ ...q, skill: id, skillName: pickd.s.name, sig, subject });
+    seen.add(sig); used[id] = (used[id] || 0) + 1; thisPass.add(pickd.s.name); out.push({ ...q, skill: id, skillName: pickd.s.name, sig, subject });
   }
   return out;
 }
@@ -252,8 +254,11 @@ function padKey(k) {
   const el = $('#ans'); if (!el) return;
   if (k === '⌫') el.value = el.value.slice(0, -1);
   else if (k === '−') el.value = el.value.startsWith('−') || el.value.startsWith('-') ? el.value.slice(1) : '−' + el.value;
+  else if (k === '.' && el.value.endsWith('.')) { if (!el.value.includes('/')) el.value = el.value.slice(0, -1) + '/'; }   // two dots make a fraction line (only one per answer)
+  else if (k === '/' && el.value.includes('/')) { /* already a fraction */ }
   else if (el.value.length < 12) el.value += k;
 }
+document.addEventListener('input', e => { const t = e.target; if (!t || t.id !== 'ans') return; let v = t.value.replace(/\.\./g, '/'); const i = v.indexOf('/'); if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\//g, ''); if (v !== t.value) t.value = v; });   // on the phone keyboard too: one fraction line at most
 /* ---------- puzzle boards ---------- */
 function puz(q) {
   if (!sess.puz || sess.puz.q !== q) sess.puz = q.kind === 'tower' ? { q, pegs: q.start.map(p => p.slice()), held: null, moves: 0 } : { q, ball: q.ball.slice(), blocks: q.blocks.map(b => ({ ...b })), sel: null, moves: 0 };
@@ -333,6 +338,7 @@ function answerArea(q, a) {
   return `<form class="typed" data-act="submit" onsubmit="return false">${pre ? `<span class="unit">${pre}</span>` : ''}<input id="ans" class="${a ? (a.ok ? 'right' : 'wrong') : ''}" ${pad ? 'inputmode="none" readonly' : q.kind === 'number' ? 'inputmode="decimal"' : ''} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="${a ? esc(a.given) : ''}" ${a ? 'readonly' : pad ? '' : 'autofocus'}>${post ? `<span class="unit">${esc(post)}</span>` : ''}
     ${a ? '' : '<button class="btn primary" data-act="check">Check</button>'}</form>
     ${!a && numeric ? `<button class="link pad-toggle" data-act="kp-toggle">${pad ? 'Use my own keyboard' : '<b>123</b> Number pad'}</button>` : ''}
+    ${!a && numeric && ((kid && kid.year >= 3) || ELEVEN.includes(q.subject)) ? '<p class="dothint">Type <b>.</b> for a decimal point and <b>..</b> for a fraction line (2..3 = 2/3)</p>' : ''}
     ${!a && pad ? `<div class="keypad" role="group" aria-label="Number pad">${['7', '8', '9', '4', '5', '6', '1', '2', '3', '−', '0', '.', '/', '⌫'].map(k => `<button class="kp" data-act="kp" data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k === '−' ? 'Minus' : k === '/' ? 'Fraction line' : k}">${k}</button>`).join('')}</div>` : ''}`;
 }
 function feedback(q, a) {
@@ -405,8 +411,10 @@ function grade(q, given) {
   if (q.kind === 'coins') return sum(given) === Number(q.answer);
   const g = String(given).trim();
   if (q.kind === 'text') return g.toLowerCase() === String(q.answer).toLowerCase();
-  const n = g.replace(/[£,\s]/g, '').replace(/[−–]/g, '-').replace(/(p|cm|mm|m|kg|g|ml|l|°c?|minutes|weeks)$/i, '');
-  return n !== '' && !isNaN(Number(n)) && Math.abs(Number(n) - Number(q.answer)) < 1e-9;
+  const clean = x => String(x).replace(/[£,\s]/g, '').replace(/[−–]/g, '-').replace(/(p|cm|mm|m|kg|g|ml|l|°c?|minutes|weeks)$/i, '');
+  const val = x => { const t = clean(x), m = /^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/.exec(t); if (m) return +m[2] ? +m[1] / +m[2] : NaN; return t === '' || t === '-' ? NaN : Number(t); };   // whole numbers, decimals and fractions (2/3) all count
+  const gv = val(g), av = val(q.answer);
+  return !isNaN(gv) && !isNaN(av) && Math.abs(gv - av) < 1e-9;
 }
 function answer(given) {
   if (sess.answered) return;
@@ -435,8 +443,13 @@ let clock = 0;
 const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 function startEleven() {
   const pr = kid.elevenPrefs, paper = pr.paper, qs0 = makeRound(kid, paper, pr.n);
-  const paperOrder = shuffle(ELEVEN), typeOrder = {}; shuffle([...new Set(qs0.map(q => q.skill))]).forEach((id, i) => (typeOrder[id] = i));
-  const qs = qs0.slice().sort((x, y) => paperOrder.indexOf(x.subject) - paperOrder.indexOf(y.subject) || typeOrder[x.skill] - typeOrder[y.skill] || (x.level || 2) - (y.level || 2));   // grouped in blocks, easier to harder, as in the real papers
+  const paperOrder = shuffle(ELEVEN), qs = [];
+  for (const paper0 of paperOrder) {   // each paper kept together; inside it every type once before any repeats, easier to harder, never the same type twice in a row
+    const part = qs0.filter(q => q.subject === paper0), seenN = {}; part.forEach(q => { q._pass = seenN[q.skillName] = (seenN[q.skillName] || 0) + 1; });
+    part.sort((x, y) => x._pass - y._pass || (x.level || 2) - (y.level || 2));
+    for (let i = 1; i < part.length; i++) if (part[i].skillName === part[i - 1].skillName) { const j = part.findIndex((q, t) => t > i && q.skillName !== part[i - 1].skillName && (!part[i + 1] || t === i + 1 || q.skillName !== part[i + 1].skillName)); if (j > 0) [part[i], part[j]] = [part[j], part[i]]; }
+    part.forEach(q => delete q._pass); qs.push(...part);
+  }
   if (!qs.length) return;
   const secs = qs.reduce((a, q) => a + (PACE[q.subject] || 60), 0);
   sess = { eleven: { paper, timed: pr.timed, deadline: Date.now() + secs * 1000 }, rounds: [paper], r: 0, i: 0, qs: [qs], res: { [paper]: [0, 0] }, marks: [[]], started: Date.now(), answers: [] };
