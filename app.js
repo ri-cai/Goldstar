@@ -113,7 +113,7 @@ function makeRound(k, subject, n) {
 }
 
 /* ---------- screens ---------- */
-let view = S.pin ? 'who' : 'welcome', kid = null, sess = null, pin = '', pinNext = null, tab = 'kids', edit = null, histKid = null, setupPin = '', msg = '';
+let view = S.pin ? 'who' : 'welcome', kid = null, sess = null, pin = '', pinNext = null, tab = 'kids', statSub = 'progress', edit = null, histKid = null, setupPin = '', msg = '';
 const go = v => { view = v; msg = ''; render(); };
 const BACK = { setup: () => (S.pin && pinNext ? 'parent' : 'welcome'), home: 'who', collection: 'home', lock: 'who', parent: 'who', edit: () => (S.kids.length ? 'parent' : 'who'), result: 'home', eleven: 'home', elevenResult: 'eleven' };
 function back() {   // true if the app handled it
@@ -237,8 +237,8 @@ const SCREENS = {
   lock: () => `<main class="center narrow">${header('back', '')}<h1>Grown-ups only</h1><p class="lead">Type your PIN.</p>${pinPad()}<p class="err">${esc(msg)}</p>
       <details class="small muted forgot"><summary>Forgot the PIN?</summary><p>To start again, clear this site's data in your browser's settings. This deletes all progress.</p></details></main>`,
   parent: () => `<main class="wide-page">${header('back', 'Grown-ups')}
-      <nav class="tabs">${[['kids', 'Children'], ['progress', 'Progress'], ['rules', 'Rules'], ['history', 'History']].map(([t, l]) => `<button class="tab ${tab === t ? 'on' : ''}" data-act="tab" data-t="${t}">${l}</button>`).join('')}</nav>
-      ${tab === 'kids' ? kidsTab() : tab === 'progress' ? progressTab() : tab === 'rules' ? rulesTab() : historyTab()}</main>`,
+      <nav class="tabs">${[['kids', 'Children'], ['stats', 'Stats'], ['rules', 'Rules']].map(([t, l]) => `<button class="tab ${tab === t || (t === 'stats' && (tab === 'progress' || tab === 'history')) ? 'on' : ''}" data-act="tab" data-t="${t}">${l}</button>`).join('')}</nav>
+      ${tab === 'kids' ? kidsTab() : tab === 'rules' ? rulesTab() : statsTab()}</main>`,
   edit: () => { const e = edit; return `<main class="center narrow">${header('back', e.id ? 'Edit child' : 'Add a child')}
       <label class="field">First name<input id="kname" maxlength="20" value="${esc(e.name || '')}" autocomplete="off" autofocus></label>
       <label class="field">School year<select id="kyear">${YEARS.map((y, i) => `<option value="${i}" ${e.year === i ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
@@ -379,6 +379,11 @@ function rulesTab() {
     ${seg('sound', [[true, 'On'], [false, 'Off']], 'Sounds')}
     <div class="setting"><span>PIN</span><button class="btn small" data-act="change-pin">Change PIN</button></div>
     <p class="small muted">Changes apply from the next session. Read-aloud uses this computer's built-in voices${canSpeak ? '' : ', which this browser does not have'}.</p></section>`;
+}
+// Stats holds two views: Progress (what's secure, what's slipping, reviews, fluency) and History (sessions and scores)
+function statsTab() {
+  if (tab === 'progress' || tab === 'history') { statSub = tab; tab = 'stats'; }
+  return `<div class="subtabs">${[['progress', 'Progress'], ['history', 'History']].map(([v, l]) => `<button class="${statSub === v ? 'on' : ''}" data-act="statsub" data-v="${v}">${l}</button>`).join('')}</div>${statSub === 'history' ? historyTab() : progressTab()}`;
 }
 function historyTab() {
   const k = S.kids.find(x => x.id === histKid) || S.kids[0];
@@ -565,6 +570,7 @@ document.addEventListener('click', e => {
   else if (a === 'parent') { pin = ''; go('lock'); }
   else if (a === 'lock-out') { pin = ''; go('who'); }
   else if (a === 'tab') { tab = b.dataset.t; render(); }
+  else if (a === 'statsub') { statSub = b.dataset.v; render(); }
   else if (a === 'hist-kid') { histKid = b.dataset.id; render(); }
   else if (a === 'cnt') { const k = b.dataset.k; S.settings.count[k] = Math.max(1, Math.min(30, S.settings.count[k] + +b.dataset.d)); save(); render(); }
   else if (a === 'set') { const k = b.dataset.k, v = b.dataset.v; S.settings[k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; save(); render(); }
